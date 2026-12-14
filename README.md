@@ -111,7 +111,7 @@ Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the nav
 
 ### Making changes show up
 
-The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=4`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=4` to `?v=5`). Every visitor then gets the new file instead of the copy they already have.
+The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=14`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=14` to `?v=15`). Every visitor then gets the new file instead of the copy they already have.
 
 ## Deployment
 

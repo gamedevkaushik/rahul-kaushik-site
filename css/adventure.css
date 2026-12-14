@@ -423,8 +423,8 @@ p.studio-sentence::before {
   z-index: 3000;
   align-items: center;
   justify-content: center;
-  padding: calc(var(--nav-h) + 0.75rem) 1rem 1rem;
-  background: rgba(0, 0, 0, 0.65);
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.75);
 }
 
 .dialogue-box {
@@ -447,15 +447,15 @@ p.studio-sentence::before {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  padding: 1rem 1.25rem;
+  padding: 0.75rem 1.1rem;
   background: #000;
   border-bottom: 3px solid var(--adv-line);
 }
 
 .dialogue-portrait {
   flex: none;
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   image-rendering: pixelated;
   background: var(--adv-panel);
   border: 3px solid var(--adv-yellow);
@@ -484,10 +484,28 @@ p.dialogue-title::before {
   margin: 0;
   min-height: 2.5em;
   font-family: var(--adv-text-font);
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   line-height: 1.25;
   color: #fff;
   cursor: pointer;
+}
+
+/* the typed line sits on top of an invisible copy of the whole line, so the header keeps its height */
+.dialogue-text p.dialogue-line {
+  display: grid;
+}
+
+#dialogueLine,
+.dialogue-line-ghost {
+  grid-area: 1 / 1;
+}
+
+.dialogue-line-ghost {
+  visibility: hidden;
+}
+
+.dialogue-line-ghost::after {
+  content: ' \25BC';
 }
 
 #dialogueLine.done::after {
@@ -521,7 +539,7 @@ p.dialogue-title::before {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 1rem 1.5rem;
+  padding: 0 1.25rem 1rem;
 }
 
 /* sections shown inside the dialogue: always visible, a little tighter */
@@ -532,12 +550,146 @@ p.dialogue-title::before {
 
 .dialogue-body > .section-container,
 .dialogue-body > .adv-block {
-  padding-top: 1.5rem;
-  margin-top: 0;
+  padding: 1.1rem 0 0.25rem !important;
+  margin: 0 !important;
+  max-width: none;
 }
 
+/* content shows at once in a dialogue: the page's slide-in effects would also change its size
+   while the dialogue is measuring whether it fits */
+.dialogue-body .animate-on-scroll,
+.dialogue-body .animate-left,
+.dialogue-body .animate-right {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.dialogue-body .is-fitting,
+.dialogue-body .is-fitting * {
+  transition: none !important;
+}
+
+/* the dialogue's own title already names the section, so its big heading would repeat it */
 .dialogue-body .section-title {
+  display: none;
+}
+
+/* tighter spacing than the scrolling page */
+.dialogue-body p[style] {
+  margin-bottom: 1.1rem !important;
+}
+
+.dialogue-body .achievements-grid,
+.dialogue-body .awards-grid,
+.dialogue-body .education-grid,
+.dialogue-body .academic-projects-grid,
+.dialogue-body .contact-container,
+.dialogue-body .experience-grid,
+.dialogue-body .skills-container {
   margin-top: 0 !important;
+}
+
+/* Upcoming game: Rahul's line already says it's in development; picture beside the details */
+.dialogue-body .upcoming-game-section > p[style],
+.dialogue-body .upcoming-game-section > div[style] {
+  display: none;
+}
+
+.dialogue-body .upcoming-game-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  max-width: none;
+}
+
+.dialogue-body .upcoming-game-card:hover,
+.dialogue-body .upcoming-game-card:hover .upcoming-game-image {
+  transform: none;
+}
+
+.dialogue-body .upcoming-game-image {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border-bottom: 0;
+  border-right: 3px solid #000;
+}
+
+/* Experience as a quest log (built by js/adventure.js) */
+.dialogue-body .quest-mode .experience-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 290px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.dialogue-body .quest-list {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dialogue-body .quest-mode .experience-card {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dialogue-body .quest-mode .experience-card:not(.is-active) {
+  display: none;
+}
+
+.dialogue-body .quest-mode .experience-card:hover {
+  transform: none;
+}
+
+/* in the quest log the details are always shown, not only on hover */
+.dialogue-body .quest-mode .experience-description {
+  max-height: none;
+  opacity: 1;
+  margin-bottom: 1rem;
+}
+
+.quest-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+  font-family: var(--adv-text-font);
+  font-size: 1.2rem;
+  line-height: 1.1;
+  color: #e8e8ff;
+  background: var(--adv-panel);
+  border: 2px solid var(--adv-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.quest-tab-date {
+  font-size: 1rem;
+  color: var(--adv-blue);
+}
+
+.quest-tab.in-progress .quest-tab-date::after {
+  content: '  \25CF  ACTIVE';
+  color: var(--adv-green);
+}
+
+.quest-tab:hover,
+.quest-tab:focus-visible {
+  border-color: var(--adv-yellow);
+  outline: none;
+}
+
+.quest-tab[aria-selected="true"] {
+  color: var(--adv-yellow);
+  background: #000;
+  border-color: var(--adv-yellow);
+  box-shadow: 3px 3px 0 var(--adv-red);
 }
 
 /* The page's grids pick their columns from the window width, but a dialogue is narrower than
@@ -580,6 +732,13 @@ p.dialogue-title::before {
   grid-row: auto;
   width: 100%;
   max-width: none;
+  /* the page gives each card a fixed 450px; in the dialogue it grows to fit its text */
+  height: auto;
+  padding: 1.25rem 1rem;
+}
+
+.dialogue-body .awards-grid .award-details {
+  overflow: visible;
 }
 
 .dialogue-body .achievement-card,
@@ -595,7 +754,7 @@ p.dialogue-title::before {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.7rem 1.25rem;
+  padding: 0.55rem 1.1rem;
   background: #000;
   border-top: 3px solid var(--adv-line);
 }
@@ -604,6 +763,50 @@ p.dialogue-title::before {
   font-family: var(--adv-pixel-font);
   font-size: 0.6rem;
   color: var(--adv-blue);
+}
+
+/* Contact: a tighter form so the whole thing fits */
+.dialogue-body .contact-container {
+  gap: 1.25rem 1.75rem;
+  align-items: start;
+}
+
+.dialogue-body .contact-info p,
+.dialogue-body .contact-info h3 {
+  margin-bottom: 0.75rem;
+}
+
+.dialogue-body .contact-methods {
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.dialogue-body .contact-method {
+  padding: 0.75rem 1rem;
+}
+
+.dialogue-body .contact-form {
+  padding: 1.1rem 1.25rem;
+}
+
+.dialogue-body .futuristic-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.9rem;
+}
+
+.dialogue-body .futuristic-form .form-group {
+  margin-bottom: 0.7rem;
+}
+
+.dialogue-body .futuristic-form .form-group:nth-of-type(n + 3),
+.dialogue-body .futuristic-form .submit-button {
+  grid-column: 1 / -1;
+}
+
+.dialogue-body .futuristic-form textarea {
+  height: 5.5em;
+  min-height: 0;
 }
 
 /* Cards only the studio has: computer, printer, window */
@@ -819,6 +1022,64 @@ html:not(.adventure) .back-to-adventure {
   box-shadow: 2px 2px 0 var(--adv-red);
 }
 
+/* ---------- Short screens (small laptops, browser windows that aren't full height) ---------- */
+@media (max-height: 760px) and (min-width: 768px) {
+  .dialogue {
+    padding: 0.6rem;
+  }
+
+  .dialogue-head {
+    padding: 0.5rem 0.9rem;
+    gap: 0.75rem;
+  }
+
+  .dialogue-portrait {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dialogue-text p.dialogue-title {
+    margin: 0 0 0.3rem;
+    font-size: 0.55rem;
+  }
+
+  .dialogue-text p.dialogue-line {
+    font-size: 1.3rem;
+    min-height: 0;
+  }
+
+  .dialogue-close {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dialogue-foot {
+    padding: 0.35rem 0.9rem;
+  }
+
+  .dialogue-foot .studio-btn {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .dialogue-body > .section-container,
+  .dialogue-body > .adv-block {
+    padding-top: 0.75rem !important;
+  }
+
+  .quest-tab {
+    padding: 0.25rem 0.6rem;
+    font-size: 1.1rem;
+  }
+
+  .quest-tab-date {
+    font-size: 0.95rem;
+  }
+
+  .dialogue-body .quest-list {
+    gap: 0.3rem;
+  }
+}
+
 /* ---------- Phones and small tablets ---------- */
 @media (max-width: 767px) {
   .studio-viewport {
@@ -894,7 +1155,44 @@ html:not(.adventure) .back-to-adventure {
   }
 
   .dialogue-body {
-    padding: 0 0.25rem 1rem;
+    padding: 0 0.6rem 1rem;
+  }
+
+  .dialogue-body .upcoming-game-card {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogue-body .upcoming-game-image {
+    height: 190px;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 3px solid #000;
+  }
+
+  .dialogue-body .quest-mode .experience-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dialogue-body .futuristic-form {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogue-body .quest-list {
+    grid-row: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .dialogue-body .quest-mode .experience-card {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .quest-tab {
+    flex: none;
+    width: auto;
+    max-width: 220px;
   }
 
   .dialogue-foot {

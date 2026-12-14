@@ -67,7 +67,7 @@
       line: 'My whole game library lives on this machine. Fifteen-plus published games and counting.' },
     { key: 'skills', action: 'Browse the bookshelf', hash: '#skills', nav: '#about', block: '#skills',
       line: "Every engine and language I've levelled up in. The Unity books are the most worn out." },
-    { key: 'experience', action: 'Read the quest board', hash: '#experience', block: '#experience > .section-container',
+    { key: 'experience', action: 'Read the quest board', hash: '#experience', block: '#experience > .section-container', layout: 'quest-log',
       line: "Every team I've worked with, pinned up like quests. The one at the top is still in progress." },
     { key: 'awards', action: 'Inspect the trophy shelf', hash: '#awards', block: '#awards > .section-container',
       line: "A few things I've won along the way. I dust them for special occasions." },
@@ -143,6 +143,7 @@
     const titleEl = document.getElementById('dialogueTitle');
     const lineEl = document.getElementById('dialogueLine');
     const lineFull = document.getElementById('dialogueLineFull');
+    const lineGhost = document.getElementById('dialogueLineGhost');
     const body = document.getElementById('dialogueBody');
     const count = document.getElementById('dialogueCount');
     const defaultSentence = sentence.textContent;
@@ -153,6 +154,7 @@
     let returnFocus = null;
     let typing = null;
     const borrowed = []; // [element, placeholder] pairs moved into the dialogue
+    const cleanups = []; // undo functions for dialogue-only layouts (e.g. the quest log)
 
     // --- Hotspots and the "things in the room" list
     stage.querySelectorAll('.hotspot').forEach((btn, i) => {
@@ -276,6 +278,7 @@
     function type(text) {
       clearInterval(typing);
       lineFull.textContent = text;
+      lineGhost.textContent = text; // invisible copy that holds the full line's space while it types
       if (reduceMotion) { lineEl.textContent = text; lineEl.classList.add('done'); return; }
       let i = 0;
       lineEl.textContent = '';
@@ -289,11 +292,117 @@
     }
 
     function returnBorrowed() {
+      while (cleanups.length) cleanups.pop()();
       while (borrowed.length) {
         const [node, placeholder] = borrowed.pop();
+        node.style.zoom = '';
         placeholder.replaceWith(node);
       }
       body.textContent = '';
+    }
+
+    // On laptops and desktops, shrink the content a little (not below MIN_ZOOM) so it fits the
+    // dialogue without scrolling. Phones keep normal scrolling: shrinking there would be unreadable.
+    const MIN_ZOOM = 0.7;
+    function fitsAt(node, zoom) {
+      node.style.zoom = zoom;
+      return body.scrollHeight <= body.clientHeight + 1;
+    }
+    // shrinking lets text wrap into fewer lines, so height doesn't fall in step with the zoom:
+    // search for the largest zoom that fits
+    function bestZoom(node) {
+      if (fitsAt(node, '')) return 1;
+      if (!fitsAt(node, MIN_ZOOM)) return MIN_ZOOM;
+      let lo = MIN_ZOOM;
+      let hi = 1;
+      for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        if (fitsAt(node, mid.toFixed(3))) lo = mid;
+        else hi = mid;
+      }
+      return lo;
+    }
+    function fit() {
+      const node = body.firstElementChild;
+      if (!node || dialogue.hidden) return;
+      // cards animate every size change ("transition: all"), which would play out after the
+      // measuring and overflow the box: switch that off while the size is worked out
+      node.classList.add('is-fitting');
+      node.style.zoom = '';
+      if (window.innerWidth < 768) {
+        node.getBoundingClientRect();
+        node.classList.remove('is-fitting');
+        return;
+      }
+      let zoom;
+      const cards = Array.from(node.querySelectorAll('.quest-mode .experience-card'));
+      if (cards.length) {
+        // quest log: size for the longest job, so the text doesn't change size between jobs
+        const active = cards.findIndex(card => card.classList.contains('is-active'));
+        zoom = 1;
+        cards.forEach((card, i) => {
+          cards.forEach((other, j) => other.classList.toggle('is-active', i === j));
+          zoom = Math.min(zoom, bestZoom(node));
+        });
+        cards.forEach((card, j) => card.classList.toggle('is-active', j === active));
+      } else {
+        zoom = bestZoom(node);
+      }
+      node.style.zoom = zoom === 1 ? '' : zoom.toFixed(3);
+      node.getBoundingClientRect(); // apply the final size before animations come back on
+      node.classList.remove('is-fitting');
+    }
+    window.addEventListener('resize', fit);
+
+    // Experience as a quest log: a list of jobs on the left, the chosen one's details on the right
+    function questLog(container) {
+      const grid = container.querySelector('.experience-grid');
+      if (!grid) return () => {};
+      const cards = Array.from(grid.querySelectorAll('.experience-card'));
+      const list = document.createElement('div');
+      list.className = 'quest-list';
+      list.setAttribute('role', 'tablist');
+      list.setAttribute('aria-label', 'Jobs');
+      const tabs = cards.map((card, i) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'quest-tab';
+        tab.setAttribute('role', 'tab');
+        const title = document.createElement('span');
+        title.className = 'quest-tab-title';
+        title.textContent = card.querySelector('.experience-title')?.textContent.trim() || `Quest ${i + 1}`;
+        const date = document.createElement('span');
+        date.className = 'quest-tab-date';
+        date.textContent = card.querySelector('.experience-date')?.textContent.trim() || '';
+        if (/present/i.test(date.textContent)) tab.classList.add('in-progress');
+        tab.append(title, date);
+        tab.addEventListener('click', () => select(i));
+        tab.addEventListener('keydown', e => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const next = (i + step + cards.length) % cards.length;
+          select(next);
+          tabs[next].focus();
+        });
+        list.appendChild(tab);
+        return tab;
+      });
+      function select(index) {
+        cards.forEach((card, j) => card.classList.toggle('is-active', j === index));
+        tabs.forEach((tab, j) => {
+          tab.setAttribute('aria-selected', String(j === index));
+          tab.tabIndex = j === index ? 0 : -1;
+        });
+      }
+      container.classList.add('quest-mode');
+      grid.prepend(list);
+      select(0);
+      return () => {
+        list.remove();
+        container.classList.remove('quest-mode');
+        cards.forEach(card => card.classList.remove('is-active'));
+      };
     }
 
     function fill(spot) {
@@ -312,7 +421,14 @@
       node.classList.add('visible');
       node.querySelectorAll('.animate-on-scroll, .animate-left, .animate-right').forEach(n => n.classList.add('visible'));
       body.appendChild(node);
+      if (spot.layout === 'quest-log') cleanups.push(questLog(node));
       body.scrollTop = 0;
+      // refit once the dialogue is showing, and again as pictures arrive
+      requestAnimationFrame(fit);
+      setTimeout(fit, 400); // and once the opening animation has settled
+      node.querySelectorAll('img').forEach(img => {
+        if (!img.complete) img.addEventListener('load', fit, { once: true });
+      });
     }
 
     function setActiveNav(hash) {
