@@ -223,7 +223,8 @@
       const navH = nav ? nav.offsetHeight : 0;
       const ui = studio.querySelector('.studio-bar').offsetHeight + studio.querySelector('.studio-inventory').offsetHeight;
       const avail = Math.max(220, window.innerHeight - navH - ui);
-      const width = viewport.clientWidth;
+      // measure the section, not the viewport: a stage left wide by an earlier size would stretch it
+      const width = studio.clientWidth;
       let w;
       if (width >= 768) {
         w = Math.min(width, avail * 16 / 9);
