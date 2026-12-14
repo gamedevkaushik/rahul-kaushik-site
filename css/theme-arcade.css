@@ -1,0 +1,571 @@
+/* ==========================================================================
+   Theme: Retro arcade
+   Near-black cabinet, arcade yellow / red / green, chunky pixel borders,
+   Press Start 2P headings, VT323 text and a faint CRT scanline overlay.
+   Applied by data-theme="arcade" on <html> in index.html and portfolio.html.
+   ========================================================================== */
+
+:root[data-theme="arcade"] {
+  --primary-color: #ffd400;
+  --primary-light: #ffe866;
+  --primary-dark: #c9a700;
+  --primary-accent: #ffd400;
+  --secondary-accent: #ff3b6b;
+  --accent-color: #ff3b6b;
+  --arcade-green: #39ff14;
+  --arcade-blue: #3ec6ff;
+
+  --background: #0a0a12;
+  --surface: #14142a;
+  --surface-variant: #1c1c3a;
+  --primary-bg: #14142a;
+  --card-bg: #14142a;
+  --light-bg: #0a0a12;
+
+  --text-primary: #f4f4ff;
+  --text-secondary: #b9b9d9;
+  --text-on-primary: #0a0a12;
+  --white: #f4f4ff;
+  --border-color: #34345e;
+
+  --font-heading: 'Press Start 2P', monospace;
+  --font-display: 'Press Start 2P', monospace;
+  --font-accent: 'Press Start 2P', monospace;
+  --font-ui: 'VT323', monospace;
+  --font-body: 'VT323', monospace;
+
+  --pixel-shadow: 6px 6px 0 #000;
+}
+
+/* ---------- Page + CRT scanlines ---------- */
+:root[data-theme="arcade"] body {
+  font-size: 21px;
+  line-height: 1.35;
+  background-color: var(--background);
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(255, 212, 0, 0.06), transparent 60%);
+}
+
+:root[data-theme="arcade"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4000;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0, rgba(0, 0, 0, 0.16) 1px, transparent 2px, transparent 4px);
+}
+
+:root[data-theme="arcade"] section,
+:root[data-theme="arcade"] header {
+  background: transparent;
+}
+
+:root[data-theme="arcade"] ::selection {
+  background: var(--primary-color);
+  color: #000;
+}
+
+/* Body text in VT323 needs a little more size everywhere */
+:root[data-theme="arcade"] p,
+:root[data-theme="arcade"] li,
+:root[data-theme="arcade"] .achievement-description,
+:root[data-theme="arcade"] .award-details,
+:root[data-theme="arcade"] .education-details,
+:root[data-theme="arcade"] .project-description,
+:root[data-theme="arcade"] .upcoming-game-description {
+  font-size: 1.35rem;
+  line-height: 1.35;
+  font-style: normal;
+}
+
+/* Section intro paragraphs carry an inline font-size; lift them to match */
+:root[data-theme="arcade"] .section-container > p[style] {
+  font-size: 1.45rem !important;
+  line-height: 1.4 !important;
+}
+
+:root[data-theme="arcade"] .stat-item,
+:root[data-theme="arcade"] .stat-item span,
+:root[data-theme="arcade"] .upcoming-game-links span,
+:root[data-theme="arcade"] .contact-details p,
+:root[data-theme="arcade"] .contact-details a {
+  font-size: 1.3rem;
+}
+
+/* ---------- Navbar ---------- */
+:root[data-theme="arcade"] .top-navbar {
+  background: #000;
+  border-bottom: 4px solid var(--primary-color);
+  box-shadow: 0 4px 0 #000;
+}
+
+:root[data-theme="arcade"] .brand-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.85rem;
+  color: var(--primary-color);
+  text-shadow: 3px 3px 0 var(--accent-color);
+  white-space: nowrap;
+}
+
+:root[data-theme="arcade"] .nav {
+  gap: 1rem;
+}
+
+:root[data-theme="arcade"] .nav a {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+:root[data-theme="arcade"] .nav a.active,
+:root[data-theme="arcade"] .nav a:hover {
+  color: var(--primary-color);
+}
+
+:root[data-theme="arcade"] .nav a.active::before {
+  content: '▶ ';
+  color: var(--accent-color);
+}
+
+/* ---------- Shared: pixel panels ---------- */
+:root[data-theme="arcade"] .upcoming-game-card,
+:root[data-theme="arcade"] .achievement-card,
+:root[data-theme="arcade"] .experience-card,
+:root[data-theme="arcade"] .award-card,
+:root[data-theme="arcade"] .education-card,
+:root[data-theme="arcade"] .academic-project-card,
+:root[data-theme="arcade"] .contact-method,
+:root[data-theme="arcade"] .futuristic-form,
+:root[data-theme="arcade"] .project-card,
+:root[data-theme="arcade"] .featured-card,
+:root[data-theme="arcade"] .game-popup-content,
+:root[data-theme="arcade"] .hero-stat {
+  background: var(--surface);
+  border: 4px solid var(--border-color);
+  border-radius: 0;
+  box-shadow: var(--pixel-shadow);
+}
+
+:root[data-theme="arcade"] .upcoming-game-card:hover,
+:root[data-theme="arcade"] .achievement-card:hover,
+:root[data-theme="arcade"] .experience-card:hover,
+:root[data-theme="arcade"] .award-card:hover,
+:root[data-theme="arcade"] .education-card:hover,
+:root[data-theme="arcade"] .academic-project-card:hover,
+:root[data-theme="arcade"] .project-card:hover,
+:root[data-theme="arcade"] .featured-card:hover {
+  border-color: var(--primary-color);
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #000;
+}
+
+/* Card headings in the pixel font */
+:root[data-theme="arcade"] .achievement-title,
+:root[data-theme="arcade"] .experience-title,
+:root[data-theme="arcade"] .award-card h3,
+:root[data-theme="arcade"] .education-card h3,
+:root[data-theme="arcade"] .academic-project-card h4,
+:root[data-theme="arcade"] .project-title,
+:root[data-theme="arcade"] .upcoming-game-title,
+:root[data-theme="arcade"] .contact-info h3,
+:root[data-theme="arcade"] .game-popup-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--primary-color);
+  letter-spacing: 0;
+}
+
+:root[data-theme="arcade"] .experience-role,
+:root[data-theme="arcade"] .award-card h4,
+:root[data-theme="arcade"] .education-card h4 {
+  font-family: 'VT323', monospace;
+  font-size: 1.3rem;
+  color: var(--arcade-blue);
+}
+
+:root[data-theme="arcade"] .experience-description ul li::before {
+  content: '►';
+  color: var(--arcade-green);
+}
+
+/* ---------- Shared: buttons ---------- */
+:root[data-theme="arcade"] .cta-button,
+:root[data-theme="arcade"] .submit-button,
+:root[data-theme="arcade"] .upcoming-game-button,
+:root[data-theme="arcade"] .view-features-btn,
+:root[data-theme="arcade"] .lets-talk-btn {
+  font-family: 'Press Start 2P', monospace !important;
+  font-size: 0.6rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.4 !important;
+  text-transform: uppercase;
+  border-radius: 0 !important;
+  border: 3px solid #000 !important;
+  background: var(--primary-color);
+  color: #000;
+  box-shadow: 4px 4px 0 var(--accent-color);
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+}
+
+:root[data-theme="arcade"] .lets-talk-btn {
+  padding: 0.6rem 0.8rem !important;
+}
+
+:root[data-theme="arcade"] .cta-button:hover,
+:root[data-theme="arcade"] .submit-button:hover,
+:root[data-theme="arcade"] .upcoming-game-button:hover,
+:root[data-theme="arcade"] .view-features-btn:hover,
+:root[data-theme="arcade"] .lets-talk-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--accent-color);
+  background: var(--primary-light);
+  color: #000;
+}
+
+:root[data-theme="arcade"] .cta-button:active,
+:root[data-theme="arcade"] .view-features-btn:active,
+:root[data-theme="arcade"] .submit-button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--accent-color);
+}
+
+:root[data-theme="arcade"] .view-features-btn {
+  font-size: 0.6rem !important;
+  width: auto !important;
+  min-width: 150px;
+  padding-left: 0.9rem !important;
+  padding-right: 0.9rem !important;
+}
+
+:root[data-theme="arcade"] .cta-secondary,
+:root[data-theme="arcade"] a.view-features-btn {
+  background: var(--arcade-green) !important;
+  color: #000 !important;
+}
+
+/* Store links */
+:root[data-theme="arcade"] .project-links a,
+:root[data-theme="arcade"] .upcoming-game-links a,
+:root[data-theme="arcade"] .game-popup-links a {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  border-radius: 0;
+  border: 2px solid var(--arcade-blue);
+  color: var(--arcade-blue);
+  background: transparent;
+}
+
+:root[data-theme="arcade"] .project-links a:hover,
+:root[data-theme="arcade"] .upcoming-game-links a:hover,
+:root[data-theme="arcade"] .game-popup-links a:hover {
+  background: var(--arcade-blue);
+  color: #000;
+}
+
+/* ---------- Shared: chips and tags ---------- */
+:root[data-theme="arcade"] .engine-tag,
+:root[data-theme="arcade"] .skill-badge,
+:root[data-theme="arcade"] .skill-tag,
+:root[data-theme="arcade"] .tech-stack-highlight,
+:root[data-theme="arcade"] .upcoming-game-status,
+:root[data-theme="arcade"] .experience-date {
+  border-radius: 0;
+  border: 2px solid var(--border-color);
+  background: #000;
+  color: var(--text-primary);
+  font-family: 'VT323', monospace;
+  font-size: 1.3rem;
+  letter-spacing: 0.03em;
+  box-shadow: 3px 3px 0 #000;
+}
+
+:root[data-theme="arcade"] .skill-badge:hover {
+  border-color: var(--arcade-green);
+  color: var(--arcade-green);
+}
+
+:root[data-theme="arcade"] .experience-date {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+:root[data-theme="arcade"] .tech-stack-highlight span {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem !important;
+}
+
+/* ---------- Section titles ---------- */
+:root[data-theme="arcade"] .section-title,
+:root[data-theme="arcade"] .header-featured-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+:root[data-theme="arcade"] .section-title span,
+:root[data-theme="arcade"] .header-featured-title span {
+  color: var(--primary-color);
+  text-shadow: 3px 3px 0 var(--accent-color);
+}
+
+:root[data-theme="arcade"] .section-kicker {
+  font-family: 'VT323', monospace;
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--arcade-green);
+  margin-bottom: 0.6rem;
+}
+
+:root[data-theme="arcade"] .section-kicker::before {
+  content: '> ';
+  opacity: 1;
+}
+
+/* ---------- Hero ---------- */
+:root[data-theme="arcade"] .profile-image {
+  border-radius: 0;
+  border: 6px solid var(--primary-color);
+  box-shadow: 8px 8px 0 var(--accent-color), 8px 8px 0 4px #000;
+}
+
+:root[data-theme="arcade"] .header-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.4rem, 4.6vw, 2.8rem);
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--primary-color);
+  text-shadow: 4px 4px 0 var(--accent-color), 8px 8px 0 #000;
+}
+
+:root[data-theme="arcade"] .header-subtitle {
+  font-family: 'VT323', monospace;
+  font-size: 1.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--arcade-green);
+}
+
+:root[data-theme="arcade"] .header-subtitle::after {
+  content: '_';
+  animation: arcade-blink 1s steps(1) infinite;
+}
+
+:root[data-theme="arcade"] .header-tagline {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  border-radius: 0;
+  background: transparent;
+  color: var(--primary-color);
+  box-shadow: none;
+  animation: arcade-blink 1.2s steps(1) infinite;
+}
+
+:root[data-theme="arcade"] .header-tagline::before {
+  content: '▶ ';
+  color: var(--accent-color);
+}
+
+:root[data-theme="arcade"] .hero-stat-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  color: var(--arcade-green);
+  text-shadow: 3px 3px 0 #000;
+  margin: 0 0 0.75rem;
+}
+
+:root[data-theme="arcade"] .hero-stat-label {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+:root[data-theme="arcade"] .header-description {
+  font-family: 'VT323', monospace;
+  font-size: 1.4rem;
+}
+
+@keyframes arcade-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="arcade"] .header-tagline,
+  :root[data-theme="arcade"] .header-subtitle::after {
+    animation: none;
+  }
+}
+
+/* ---------- Misc ---------- */
+:root[data-theme="arcade"] .floating-social {
+  background: #000;
+  border: 3px solid var(--border-color);
+  border-radius: 0;
+  box-shadow: var(--pixel-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="arcade"] .floating-social a,
+:root[data-theme="arcade"] .mobile-social a {
+  border-radius: 0;
+}
+
+:root[data-theme="arcade"] .floating-social a:hover {
+  background: transparent;
+  outline: 2px solid var(--primary-color);
+}
+
+:root[data-theme="arcade"] .contact-icon {
+  border-radius: 0;
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 var(--accent-color);
+}
+
+:root[data-theme="arcade"] .game-popup-close {
+  border-radius: 0;
+  background: var(--primary-color);
+  color: #000;
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 var(--accent-color);
+}
+
+:root[data-theme="arcade"] .game-popup-title {
+  font-size: 1.1rem;
+}
+
+:root[data-theme="arcade"] .features-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.8rem;
+  color: var(--arcade-green);
+}
+
+:root[data-theme="arcade"] .featured-card .project-title {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+}
+
+:root[data-theme="arcade"] .company-logo,
+:root[data-theme="arcade"] .project-image,
+:root[data-theme="arcade"] .upcoming-game-image {
+  border-radius: 0;
+  border: 3px solid #000;
+}
+
+:root[data-theme="arcade"] .form-group label {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  color: var(--arcade-green);
+}
+
+:root[data-theme="arcade"] .form-group input,
+:root[data-theme="arcade"] .form-group select,
+:root[data-theme="arcade"] .form-group textarea {
+  border-radius: 0;
+  background: #000;
+  border: 3px solid var(--border-color);
+  font-family: 'VT323', monospace;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+:root[data-theme="arcade"] .form-group input:focus,
+:root[data-theme="arcade"] .form-group select:focus,
+:root[data-theme="arcade"] .form-group textarea:focus {
+  border-color: var(--primary-color);
+  box-shadow: none;
+}
+
+:root[data-theme="arcade"] .loading-overlay {
+  background: #000;
+}
+
+:root[data-theme="arcade"] .loading-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.8rem;
+  color: var(--primary-color);
+}
+
+:root[data-theme="arcade"] .hamburger-menu,
+:root[data-theme="arcade"] .mobile-menu-close {
+  border-radius: 0;
+  background: var(--primary-color);
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 var(--accent-color);
+  color: #000;
+}
+
+:root[data-theme="arcade"] .hamburger-menu span {
+  background: #000;
+  border-radius: 0;
+}
+
+:root[data-theme="arcade"] .mobile-menu-content {
+  background: #000;
+  border-radius: 0;
+  border-right: 4px solid var(--primary-color);
+}
+
+:root[data-theme="arcade"] .mobile-nav a {
+  border-radius: 0;
+  font-family: 'VT323', monospace;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+:root[data-theme="arcade"] .mobile-nav a.active {
+  background: var(--primary-color);
+  color: #000;
+}
+
+:root[data-theme="arcade"] .mobile-nav a.active::before {
+  content: '▶ ';
+}
+
+/* Phones */
+@media (max-width: 768px) {
+  :root[data-theme="arcade"] .hero-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+  }
+
+  :root[data-theme="arcade"] .hero-stat {
+    padding: 0.9rem 0.4rem;
+  }
+
+  :root[data-theme="arcade"] .brand-name {
+    font-size: 0.7rem;
+  }
+
+  /* Portfolio cards: store links on their own row, button underneath */
+  :root[data-theme="arcade"] .portfolio-grid .project-links {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  :root[data-theme="arcade"] .portfolio-grid .project-links a {
+    padding: 0.4rem 0.9rem;
+  }
+
+  :root[data-theme="arcade"] .portfolio-grid .view-features-btn {
+    grid-column: 1 / -1;
+    grid-row: 7;
+    margin-top: 0.9rem !important;
+  }
+
+  /* Mobile menu: tighter items so the social row stays on screen */
+  :root[data-theme="arcade"] .mobile-nav a {
+    font-size: 1.35rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+}
