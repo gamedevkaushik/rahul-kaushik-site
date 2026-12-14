@@ -5,15 +5,15 @@ Run from the repository root:
 
     python3 tools/build_scene.py
 
-It writes files/scene/studio.svg, a 320x180 pixel scene. The clickable
+It writes files/scene/studio.svg, a 320x162 pixel scene. The clickable
 hotspots are not part of the picture: they are HTML buttons placed over it in
-index.html, using the same 320x180 coordinates (see the HOTSPOTS comment in
+index.html, using the same 320x162 coordinates (see the HOTSPOTS comment in
 js/adventure.js). If you move an object here, move its hotspot too.
 """
 import os
 import random
 
-W, H = 320, 180
+W, H = 320, 162
 layers = {}  # layer name -> list of svg rect strings
 
 
@@ -60,38 +60,13 @@ for x in range(8, W, 16):
 rect(0, 0, W, 3, "#141230")                        # ceiling trim
 rect(0, 134, W, 6, "#2b2350")                      # baseboard
 rect(0, 134, W, 1, "#3d3370")
-rect(0, 140, W, 40, "#3b2740")                     # floor
-for y in (146, 153, 161, 170):
+rect(0, 140, W, H - 140, "#3b2740")                # floor
+for y in (146, 154):
     rect(0, y, W, 1, "#2e1e33")                    # plank lines
-for i, y in enumerate((140, 146, 153, 161, 170)):
-    nxt = (146, 153, 161, 170, 180)[i]
+for i, y in enumerate((140, 146, 154)):
+    nxt = (146, 154, H)[i]
     for x in range(10 + i * 13, W, 52):
         rect(x, y, 1, nxt - y, "#2e1e33")          # plank seams
-# rug: rounded corners, a red border band, a woven field with diamonds,
-# a game controller in the middle, and tassels on the short ends
-RX, RY, RW, RH = 100, 153, 144, 22
-rect(RX + 2, RY + RH, RW - 4, 1, "#00000055")            # shadow on the floor
-rect(RX + 1, RY, RW - 2, RH, "#8a2040")                  # outer edge (corners cut)
-rect(RX, RY + 1, RW, RH - 2, "#8a2040")
-rect(RX + 2, RY + 2, RW - 4, RH - 4, "#ff3b6b")          # border band
-rect(RX + 3, RY + 3, RW - 6, RH - 6, "#5c1d3f")          # field
-for wy in range(RY + 3, RY + RH - 3):                    # woven texture
-    for wx in range(RX + 3 + (wy % 2) * 2, RX + RW - 3, 4):
-        rect(wx, wy, 1, 1, "#6a2349")
-rect(RX + 5, RY + 5, RW - 10, 1, "#c99700")              # inner pinstripe
-rect(RX + 5, RY + RH - 6, RW - 10, 1, "#c99700")
-rect(RX + 5, RY + 5, 1, RH - 10, "#c99700")
-rect(RX + RW - 6, RY + 5, 1, RH - 10, "#c99700")
-diamond = ["...y...", ".yybyy.", "yybbbyy", ".yybyy.", "...y..."]
-mid = RX + RW // 2
-for cx in range(RX + 15, RX + RW - 10, 14):
-    if abs(cx - mid) > 12:
-        sprite(cx - 3, RY + RH // 2 - 2, diamond, {"y": "#ffd400", "b": "#3ec6ff"})
-sprite(mid - 5, RY + RH // 2 - 2, [".yyyyyyyyy.", "yykyyyyykyy", "ykkkyyykyky", "yykyyyyykyy", "yy.......yy"],
-       {"y": "#ffd400", "k": "#5c1d3f"})
-for ty in range(RY + 2, RY + RH - 2, 2):                 # tassels
-    rect(RX - 3, ty, 3, 1, "#f4e8c1")
-    rect(RX + RW, ty, 3, 1, "#f4e8c1")
 
 # ---------- Window: the outside world ----------
 rect(120, 10, 64, 50, "#4a2c18")
@@ -320,7 +295,7 @@ glows = """
   <stop offset="0" stop-color="#ffd400" stop-opacity=".2"/><stop offset="1" stop-color="#ffd400" stop-opacity="0"/></radialGradient>
 <radialGradient id="g-arcade" cx="32" cy="96" r="40" gradientUnits="userSpaceOnUse">
   <stop offset="0" stop-color="#39ff14" stop-opacity=".16"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></radialGradient>
-<radialGradient id="g-vignette" cx="160" cy="95" r="200" gradientUnits="userSpaceOnUse">
+<radialGradient id="g-vignette" cx="160" cy="81" r="190" gradientUnits="userSpaceOnUse">
   <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
 """
 
@@ -352,10 +327,10 @@ for name in order:
 out.append('<g class="bob">' + "".join(
     f'<g class="{n}">' + "".join(layers[n]) + "</g>" for n in ("rahul", "lids")) + "</g>")
 out.append('<g shape-rendering="auto">'
-           '<rect width="320" height="180" fill="url(#g-screen)"/>'
-           '<rect width="320" height="180" fill="url(#g-lamp)"/>'
-           '<rect width="320" height="180" fill="url(#g-arcade)"/>'
-           '<rect width="320" height="180" fill="url(#g-vignette)"/></g>')
+           '<rect width="320" height="162" fill="url(#g-screen)"/>'
+           '<rect width="320" height="162" fill="url(#g-lamp)"/>'
+           '<rect width="320" height="162" fill="url(#g-arcade)"/>'
+           '<rect width="320" height="162" fill="url(#g-vignette)"/></g>')
 out.append("</svg>")
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")

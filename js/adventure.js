@@ -160,7 +160,11 @@
       if (!spot) return;
       btn.setAttribute('aria-label', spot.action);
       btn.style.setProperty('--delay', `${(i * 0.37) % 2.4}s`);
-      if (parseFloat(btn.style.getPropertyValue('--y')) < 40) btn.classList.add('label-below');
+      // labels go above an object; near the top edge there's no room, so tall objects get the
+      // label inside their top edge and short ones get it underneath
+      if (parseFloat(btn.style.getPropertyValue('--y')) < 40) {
+        btn.classList.add(parseFloat(btn.style.getPropertyValue('--h')) >= 45 ? 'label-inside' : 'label-below');
+      }
       btn.addEventListener('mouseenter', () => { sentence.textContent = spot.action; });
       btn.addEventListener('focus', () => { sentence.textContent = spot.action; });
       btn.addEventListener('mouseleave', () => { sentence.textContent = defaultSentence; });
@@ -225,13 +229,16 @@
       const avail = Math.max(220, window.innerHeight - navH - ui);
       // measure the section, not the viewport: a stage left wide by an earlier size would stretch it
       const width = studio.clientWidth;
+      // the picture's own shape, from the width/height on its <img>
+      const art = stage.querySelector('.studio-art');
+      const ratio = art ? art.getAttribute('width') / art.getAttribute('height') : 16 / 9;
       let w;
       if (width >= 768) {
-        w = Math.min(width, avail * 16 / 9);
+        w = Math.min(width, avail * ratio);
       } else {
         // phones: a tall scene you pan sideways; the controls scroll below it
         const h = Math.min(window.innerHeight * 0.55, 520);
-        w = Math.max(width, h * 16 / 9);
+        w = Math.max(width, h * ratio);
       }
       stage.style.width = `${Math.round(w)}px`;
       const pans = w > width + 1;

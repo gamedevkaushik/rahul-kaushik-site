@@ -96,7 +96,7 @@ Experience, skills, awards and education are written directly in `index.html`. E
 ### The studio scene
 
 - **What each object says and shows:** the `HOTSPOTS` list at the top of `js/adventure.js`. Each entry has the action ("Read the quest board"), Rahul's line, and either `block` (the part of `index.html` to show) or `build` (content only the studio has, such as the printer's résumé download).
-- **Where the clickable areas are:** the `<button class="hotspot">` elements in the `#studio` section of `index.html`. `--x`, `--y`, `--w` and `--h` are in the picture's own 320×180 pixels.
+- **Where the clickable areas are:** the `<button class="hotspot">` elements in the `#studio` section of `index.html`. `--x`, `--y`, `--w` and `--h` are in the picture's own 320×162 pixels.
 - **The picture itself:** edit `tools/build_scene.py` and run it from the repository root. It rewrites `files/scene/studio.svg`. If you move an object, move its hotspot too.
 
 ```bash
@@ -111,7 +111,7 @@ Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the nav
 
 ### Making changes show up
 
-The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=2`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example to `?v=3`). Every visitor then gets the new file instead of the copy they already have.
+The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=4`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=4` to `?v=5`). Every visitor then gets the new file instead of the copy they already have.
 
 ## Deployment
 
