@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Arcade fonts: Press Start 2P (headings, buttons) and VT323 (text) -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/index.css?v=2">
   <!-- Retro arcade design, layered over the page styles (active via data-theme="arcade" on <html>) -->
-  <link rel="stylesheet" href="css/theme-arcade.css">
+  <link rel="stylesheet" href="css/theme-arcade.css?v=2">
   <!-- Point-and-click views: the studio (home) and the game library (portfolio) -->
-  <link rel="stylesheet" href="css/adventure.css">
+  <link rel="stylesheet" href="css/adventure.css?v=2">
   <script>
     // The point-and-click view is the default; "quick" shows the plain scrolling page.
     // Set before the page draws so it doesn't flash the wrong view.
@@ -23,8 +23,8 @@
       document.documentElement.classList.add('adventure');
     }
   </script>
-  <script src="js/adventure.js" defer></script>
-  <script src="js/index.js"></script>
+  <script src="js/adventure.js?v=2" defer></script>
+  <script src="js/index.js?v=2"></script>
 </head>
 
 <body>
@@ -101,7 +101,7 @@
   <section id="studio" class="studio" aria-label="Rahul's studio: pick an object to explore">
     <div class="studio-viewport" id="studioViewport">
       <div class="studio-stage" id="studioStage">
-        <img src="files/scene/studio.svg" alt="A pixel-art game studio at night: an arcade cabinet, a bookshelf, a window over the city, a quest board, framed diplomas, a trophy shelf, a desk with a computer and telephone, a printer, a box of old builds, and Rahul standing by the desk." class="studio-art" width="320" height="180">
+        <img src="files/scene/studio.svg?v=2" alt="A pixel-art game studio at night: an arcade cabinet, a bookshelf, a window over the city, a quest board, framed diplomas, a trophy shelf, a desk with a computer and telephone, a printer, a box of old builds, and Rahul standing by the desk." class="studio-art" width="320" height="180">
           <button class="hotspot" type="button" data-hotspot="about" style="--x:222;--y:88;--w:26;--h:64"><span class="hotspot-label">Rahul</span></button>
           <button class="hotspot" type="button" data-hotspot="upcoming-game" style="--x:8;--y:68;--w:48;--h:84"><span class="hotspot-label">Arcade cabinet</span></button>
           <button class="hotspot" type="button" data-hotspot="portfolio" style="--x:138;--y:74;--w:56;--h:40"><span class="hotspot-label">Computer</span></button>

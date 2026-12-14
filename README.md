@@ -109,6 +109,10 @@ New portfolio projects get a cartridge automatically: the shelf is built from th
 
 Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the navbar links keep working.
 
+### Making changes show up
+
+The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=2`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example to `?v=3`). Every visitor then gets the new file instead of the copy they already have.
+
 ## Deployment
 
 GitHub Pages publishes the root of the `main` branch. Anything merged into `main` is live within a few minutes. There is no build step.
