@@ -1,3 +1,84 @@
-Website Link:
+# Rahul Kaushik — Game Developer Portfolio
 
-https://gamedevkaushik.github.io/rahul-kaushik-site/index.html
+Personal website and game portfolio of Rahul Kaushik, a game developer and development team lead working with Unity, Unreal, Godot and Flutter.
+
+**Live site:** https://gamedevkaushik.github.io/rahul-kaushik-site/
+
+## Pages
+
+| Page | What it shows |
+|---|---|
+| [`index.html`](index.html) | Home: intro, upcoming game, about and technical skills, work experience, awards, education and a contact form |
+| [`portfolio.html`](portfolio.html) | A "Featured Game" that changes every week, plus cards for all published projects with a details popup |
+
+Both pages work on desktop and mobile. On small screens the navbar becomes a hamburger menu, and the social links move into that menu.
+
+## Tech
+
+- Plain HTML, CSS and JavaScript: no framework, no build step and no dependencies to install
+- Roboto font from Google Fonts
+- Hosted on GitHub Pages
+
+## Project structure
+
+```
+index.html              Home page
+portfolio.html          Portfolio page
+css/index.css           Styles for the home page
+css/portfolio.css       Styles for the portfolio page
+js/index.js             Home page: menus, scroll effects, contact form
+js/portfolio.js         Portfolio page: featured game data and rotation, popup, menus
+files/
+  Resume_Rahul_Kaushik.pdf   Résumé linked from the navbar
+  profilepicture.jpeg        Hero photo
+  projecticons/              Project and game icons
+  companylogos/              Logos for the Experience section
+  gameengines/               Unity, Unreal, Godot and Flutter logos
+  socialprofiles/            Social media icons
+app-ads.txt             AdMob authorised-sellers file (keep at the site root)
+google*.html            Google Search Console verification (do not delete)
+```
+
+## Run locally
+
+Serve the folder with any static web server. For example:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/index.html.
+
+Opening the HTML files directly from disk mostly works, but a local server behaves exactly like the live site.
+
+## Updating content
+
+### Add a project to the portfolio
+
+1. Put the project's icon in `files/projecticons/`.
+2. In `portfolio.html`, copy an existing `<div class="project-card">` block inside `.portfolio-grid` and edit:
+   - `data-features`: a JSON list of features, shown in the "View Features" popup
+   - the image, title and description
+   - the engine badge (`.tech-stack-highlight`), using a logo from `files/gameengines/`. For a project built with more than one engine, see the Measure PM card.
+   - the store links in `.project-links`
+
+### Featured game of the week
+
+The featured game is chosen in `js/portfolio.js`:
+
+- `featuredGamesPool` holds the data for each game that can be featured. `tech` can be one engine (`'Unity'`) or a list (`['Flutter', 'Unity']`).
+- `gameOrder` in `selectFeaturedGames()` sets the rotation order. The game changes every week, counted from 1 January 2025.
+
+To feature a new game, add it to both `featuredGamesPool` and `gameOrder`.
+
+### Home page
+
+Experience, skills, awards and education are written directly in `index.html`. Experience durations (for example "5+ Years") are typed in by hand, so update them as time passes.
+
+### Résumé
+
+Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the navbar links keep working.
+
+## Deployment
+
+GitHub Pages publishes the root of the `main` branch. Anything merged into `main` is live within a few minutes. There is no build step.
