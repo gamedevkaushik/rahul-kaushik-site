@@ -78,7 +78,8 @@
 }
 
 /* Section intro paragraphs carry an inline font-size; lift them to match */
-:root[data-theme="arcade"] .section-container > p[style] {
+:root[data-theme="arcade"] .section-container > p[style],
+:root[data-theme="arcade"] .adv-block > p[style] {
   font-size: 1.45rem !important;
   line-height: 1.4 !important;
 }

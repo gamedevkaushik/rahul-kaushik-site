@@ -47,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function handleScroll() {
+      // In the studio view the sections live in dialogues; js/adventure.js highlights the menu
+      if (window.siteAdventure && window.siteAdventure.isActive()) return;
       const scrollTop = window.pageYOffset;
 
       if (header) {
@@ -160,6 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function smoothScrollTo(selector) {
+      // In the studio view, menu links open that part of the page in a dialogue instead
+      if (window.siteAdventure && window.siteAdventure.isActive()) {
+        window.siteAdventure.openFromHash(selector);
+        return;
+      }
       const target = document.querySelector(selector);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });

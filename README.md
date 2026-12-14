@@ -11,13 +11,20 @@ Personal website and game portfolio of Rahul Kaushik, a game developer and devel
 | [`index.html`](index.html) | Home: intro, upcoming game, about and technical skills, work experience, awards, education and a contact form |
 | [`portfolio.html`](portfolio.html) | A "Featured Game" that changes every week, plus cards for all published projects with a details popup |
 
-Both pages work on desktop and mobile. Below 1280px wide the navbar becomes a hamburger menu, and on phones the social links move into that menu.
+Each page has two views:
+
+- **Point-and-click view (default).** The home page opens on a pixel-art game studio. Clicking an object, such as the trophy shelf, the quest board or Rahul himself, opens a dialogue box with that part of the page. There's a guided tour, a hint button that shows every object, and a list of things in the room that tracks what you've explored. The portfolio page opens on a game library: a shelf with one cartridge per project, which opens the details popup.
+- **Quick view.** The plain scrolling page with everything on it, for anyone who wants the facts fast. The **Quick view** button switches to it and a **Back to the studio** button switches back. The choice is remembered in the browser.
+
+Both pages work on desktop and mobile. Below 1280px wide the navbar becomes a hamburger menu, and on phones the social links move into that menu. On phones the studio is wider than the screen and you swipe to look around.
 
 ## Design
 
 The site uses a **retro arcade** look: a near-black "cabinet" background with faint CRT scanlines, arcade yellow, red and green, chunky pixel borders and pixel fonts. Each section title has a small game-themed label above it, for example "Quest Log" above Experience and "Achievements Unlocked" above Awards.
 
 The arcade design lives in [`css/theme-arcade.css`](css/theme-arcade.css), layered on top of the page stylesheets. It applies through `data-theme="arcade"` on the `<html>` tag of both pages, so removing that attribute and the stylesheet link brings back the plain base design.
+
+The point-and-click views live in [`css/adventure.css`](css/adventure.css) and [`js/adventure.js`](js/adventure.js). Every piece of content is written once, in the normal page: while a dialogue is open, `js/adventure.js` moves that part of the page into it, and puts it back when the dialogue closes.
 
 ## Tech
 
@@ -33,9 +40,13 @@ portfolio.html          Portfolio page
 css/index.css           Styles for the home page
 css/portfolio.css       Styles for the portfolio page
 css/theme-arcade.css    Retro arcade design, shared by both pages
+css/adventure.css       Point-and-click views: studio, dialogue box, game library
 js/index.js             Home page: menus, scroll effects, contact form
 js/portfolio.js         Portfolio page: featured game data and rotation, popup, menus
+js/adventure.js         Point-and-click views: hotspots, dialogues, tour, library, view switch
+tools/build_scene.py    Draws the studio picture (see "The studio scene" below)
 files/
+  scene/studio.svg           The pixel-art studio, made by tools/build_scene.py
   Resume_Rahul_Kaushik.pdf   Résumé linked from the navbar
   profilepicture.jpeg        Hero photo
   projecticons/              Project and game icons
@@ -82,9 +93,25 @@ To feature a new game, add it to both `featuredGamesPool` and `gameOrder`.
 
 Experience, skills, awards and education are written directly in `index.html`. Experience durations (for example "5+ Years") are typed in by hand, so update them as time passes.
 
+### The studio scene
+
+- **What each object says and shows:** the `HOTSPOTS` list at the top of `js/adventure.js`. Each entry has the action ("Read the quest board"), Rahul's line, and either `block` (the part of `index.html` to show) or `build` (content only the studio has, such as the printer's résumé download).
+- **Where the clickable areas are:** the `<button class="hotspot">` elements in the `#studio` section of `index.html`. `--x`, `--y`, `--w` and `--h` are in the picture's own 320×162 pixels.
+- **The picture itself:** edit `tools/build_scene.py` and run it from the repository root. It rewrites `files/scene/studio.svg`. If you move an object, move its hotspot too.
+
+```bash
+python3 tools/build_scene.py
+```
+
+New portfolio projects get a cartridge automatically: the shelf is built from the project cards in `portfolio.html`.
+
 ### Résumé
 
 Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the navbar links keep working.
+
+### Making changes show up
+
+The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=14`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=14` to `?v=15`). Every visitor then gets the new file instead of the copy they already have.
 
 ## Deployment
 

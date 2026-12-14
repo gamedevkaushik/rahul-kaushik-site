@@ -1,0 +1,1251 @@
+/* =====================================================================
+   Point-and-click views, shared by both pages (driven by js/adventure.js)
+   - Home: the studio scene with hotspots and a dialogue box
+   - Portfolio: the game library shelf of cartridges
+   html.adventure = point-and-click view; without it = quick view
+   ===================================================================== */
+
+:root {
+  --nav-h: 72px;
+  /* size of the studio picture in its own pixels (files/scene/studio.svg) */
+  --scene-w: 320;
+  --scene-h: 162;
+  --adv-yellow: #ffd400;
+  --adv-red: #ff3b6b;
+  --adv-green: #39ff14;
+  --adv-blue: #3ec6ff;
+  --adv-panel: #14142a;
+  --adv-line: #34345e;
+  --adv-pixel-font: 'Press Start 2P', monospace;
+  --adv-text-font: 'VT323', monospace;
+  --adv-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M13 1h6v11h-6zM13 20h6v11h-6zM1 13h11v6H1zM20 13h11v6H20z' fill='%23000'/%3E%3Cpath d='M15 3h2v8h-2zM15 21h2v8h-2zM3 15h8v2H3zM21 15h8v2h-8z' fill='%23ffd400'/%3E%3C/svg%3E") 16 16, crosshair;
+  --adv-cursor-hot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M13 1h6v11h-6zM13 20h6v11h-6zM1 13h11v6H1zM20 13h11v6H20z' fill='%23000'/%3E%3Cpath d='M15 3h2v8h-2zM15 21h2v8h-2zM3 15h8v2H3zM21 15h8v2h-8z' fill='%23ff3b6b'/%3E%3Crect x='14' y='14' width='4' height='4' fill='%23ff3b6b'/%3E%3C/svg%3E") 16 16, pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Which view shows what ---------- */
+.studio,
+.library,
+.dialogue {
+  display: none;
+}
+
+html.adventure body > header,
+html.adventure body > section:not(#studio):not(#library),
+html.adventure .floating-social,
+html.adventure .scroll-indicator {
+  display: none !important;
+}
+
+html.adventure .studio {
+  display: flex;
+}
+
+html.adventure .library {
+  display: block;
+}
+
+html.adventure .dialogue:not([hidden]) {
+  display: flex;
+}
+
+body.dialogue-open {
+  overflow: hidden;
+}
+
+/* ---------- Shared bits: buttons and the "sentence line" ---------- */
+.studio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.6rem;
+  line-height: 1.4;
+  padding: 0.7rem 0.9rem;
+  background: var(--adv-panel);
+  color: #fff;
+  border: 3px solid var(--adv-line);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #000;
+  cursor: pointer;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.studio-btn img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.studio-btn:hover,
+.studio-btn:focus-visible {
+  border-color: var(--adv-yellow);
+  color: var(--adv-yellow);
+  outline: none;
+}
+
+.studio-btn.primary {
+  background: var(--adv-yellow);
+  color: #000;
+  border-color: #000;
+  box-shadow: 3px 3px 0 var(--adv-red);
+}
+
+.studio-btn.primary:hover,
+.studio-btn.primary:focus-visible {
+  color: #000;
+  background: #fff27a;
+}
+
+.studio-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* paragraph rules are written as ".parent p.class" to outrank the arcade theme's rule for every <p> */
+.studio-bar p.studio-sentence,
+.library-head p.studio-sentence {
+  margin: 0;
+  font-family: var(--adv-text-font);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: var(--adv-green);
+}
+
+p.studio-sentence::before {
+  content: '> ';
+  color: var(--adv-yellow);
+}
+
+/* =====================================================================
+   Studio (home page)
+   ===================================================================== */
+.studio {
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  /* it's a <section>, so override the page's section padding */
+  padding: var(--nav-h) 0 0 !important;
+  background: #05050c;
+}
+
+.studio-viewport {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #05050c;
+}
+
+.studio-stage {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: var(--scene-w) / var(--scene-h);
+  cursor: var(--adv-cursor);
+}
+
+.studio-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Hotspots: invisible buttons over the objects, positioned in the picture's own pixels */
+.hotspot {
+  position: absolute;
+  left: calc(var(--x) / var(--scene-w) * 100%);
+  top: calc(var(--y) / var(--scene-h) * 100%);
+  width: calc(var(--w) / var(--scene-w) * 100%);
+  height: calc(var(--h) / var(--scene-h) * 100%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: var(--adv-cursor-hot);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* pixel corner brackets */
+.hotspot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  --c: var(--adv-yellow);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 4px,
+    linear-gradient(var(--c), var(--c)) top left / 4px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 4px,
+    linear-gradient(var(--c), var(--c)) top right / 4px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 4px,
+    linear-gradient(var(--c), var(--c)) bottom left / 4px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 4px,
+    linear-gradient(var(--c), var(--c)) bottom right / 4px 14px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+/* a twinkle on every object you haven't looked at yet */
+.hotspot::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) center / 2px 10px no-repeat,
+    linear-gradient(#fff, #fff) center / 10px 2px no-repeat;
+  filter: drop-shadow(0 0 3px var(--adv-yellow));
+  animation: hotspot-twinkle 2.4s steps(1) infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.hotspot.seen::after {
+  display: none;
+}
+
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -6px);
+  padding: 0.4rem 0.55rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.55rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--adv-yellow);
+  background: #000;
+  border: 2px solid var(--adv-yellow);
+  box-shadow: 3px 3px 0 var(--adv-red);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hotspot.label-below .hotspot-label {
+  bottom: auto;
+  top: 100%;
+  transform: translate(-50%, 6px);
+}
+
+.hotspot.label-inside .hotspot-label {
+  bottom: auto;
+  top: 8px;
+  transform: translateX(-50%);
+}
+
+.hotspot:hover::before,
+.hotspot:focus-visible::before,
+.hotspot.is-hinted::before,
+.studio.hinting .hotspot::before,
+.hotspot:hover .hotspot-label,
+.hotspot:focus-visible .hotspot-label,
+.hotspot.is-hinted .hotspot-label,
+.studio.hinting .hotspot-label {
+  opacity: 1;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible,
+.hotspot.is-hinted {
+  outline: none;
+  background: rgba(255, 212, 0, 0.07);
+}
+
+.studio.hinting .hotspot::before {
+  animation: hotspot-flash 0.4s steps(1) 3;
+}
+
+@keyframes hotspot-twinkle {
+  0%, 60%, 100% { opacity: 0; }
+  70%, 85% { opacity: 1; }
+}
+
+@keyframes hotspot-flash {
+  50% { opacity: 0; }
+}
+
+/* On phones the room is wider than the screen: a hint until the first swipe */
+.studio-pan-hint {
+  display: none;
+}
+
+.studio.pans:not(.panned) .studio-pan-hint {
+  display: block;
+  position: relative;
+  z-index: 2;
+  margin: -2.4rem auto 0.6rem;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.5rem;
+  color: #000;
+  background: var(--adv-yellow);
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 var(--adv-red);
+  pointer-events: none;
+  animation: hotspot-flash 1.6s steps(1) infinite;
+}
+
+/* Bar under the scene */
+.studio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding: 0.55rem 1.5rem;
+  background: #000;
+  border-top: 4px solid var(--adv-yellow);
+}
+
+.studio-inventory {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 1.5rem 0.7rem;
+  background: #05050c;
+  border-top: 3px solid var(--adv-line);
+}
+
+.studio-inventory p.studio-inventory-title {
+  flex: none;
+  margin: 0;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.5rem;
+  line-height: 1.6;
+  color: var(--adv-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.studio-inventory-list {
+  display: flex;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 2px 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--adv-line) transparent;
+}
+
+.studio-inventory-list li {
+  flex: none;
+}
+
+.inventory-item {
+  font-family: var(--adv-text-font);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.2rem 0.5rem;
+  color: #d8d8f0;
+  background: transparent;
+  border: 2px solid var(--adv-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.inventory-item:hover,
+.inventory-item:focus-visible {
+  color: var(--adv-yellow);
+  border-color: var(--adv-yellow);
+  outline: none;
+}
+
+.inventory-item.seen {
+  border-color: #1f6b12;
+}
+
+.inventory-item.seen::before {
+  content: '\2713  ';
+  color: var(--adv-green);
+}
+
+/* Achievement toast */
+.studio-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--nav-h) + 1rem);
+  transform: translateX(-50%);
+  z-index: 3500;
+  padding: 0.9rem 1.1rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.65rem;
+  line-height: 1.5;
+  color: #000;
+  background: var(--adv-yellow);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 var(--adv-red);
+  animation: toast-in 0.3s steps(3);
+}
+
+.studio-toast.out {
+  opacity: 0;
+  transition: opacity 0.5s steps(3);
+}
+
+@keyframes toast-in {
+  from { transform: translate(-50%, -20px); opacity: 0; }
+}
+
+/* ---------- Dialogue box ---------- */
+.dialogue {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.dialogue-box {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  max-height: 100%;
+  background: #0d0d1c;
+  border: 4px solid var(--adv-yellow);
+  box-shadow: 8px 8px 0 #000;
+  outline: none;
+  animation: dialogue-in 0.2s steps(3);
+}
+
+@keyframes dialogue-in {
+  from { transform: translateY(16px); opacity: 0; }
+}
+
+.dialogue-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 1.1rem;
+  background: #000;
+  border-bottom: 3px solid var(--adv-line);
+}
+
+.dialogue-portrait {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  background: var(--adv-panel);
+  border: 3px solid var(--adv-yellow);
+  box-shadow: 3px 3px 0 var(--adv-red);
+}
+
+.dialogue-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dialogue-text p.dialogue-title {
+  margin: 0.2rem 0 0.55rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.6rem;
+  color: var(--adv-green);
+  text-transform: uppercase;
+}
+
+p.dialogue-title::before {
+  content: '> ';
+  color: var(--adv-yellow);
+}
+
+.dialogue-text p.dialogue-line {
+  margin: 0;
+  min-height: 2.5em;
+  font-family: var(--adv-text-font);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* the typed line sits on top of an invisible copy of the whole line, so the header keeps its height */
+.dialogue-text p.dialogue-line {
+  display: grid;
+}
+
+#dialogueLine,
+.dialogue-line-ghost {
+  grid-area: 1 / 1;
+}
+
+.dialogue-line-ghost {
+  visibility: hidden;
+}
+
+.dialogue-line-ghost::after {
+  content: ' \25BC';
+}
+
+#dialogueLine.done::after {
+  content: ' \25BC';
+  color: var(--adv-yellow);
+  animation: hotspot-flash 1s steps(1) infinite;
+}
+
+.dialogue-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.8rem;
+  color: #000;
+  background: var(--adv-yellow);
+  border: 3px solid #000;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--adv-red);
+  cursor: pointer;
+}
+
+.dialogue-close:hover,
+.dialogue-close:focus-visible {
+  background: #fff27a;
+  outline: 2px solid #fff;
+}
+
+.dialogue-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.25rem 1rem;
+}
+
+/* sections shown inside the dialogue: always visible, a little tighter */
+.dialogue-body > * {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.dialogue-body > .section-container,
+.dialogue-body > .adv-block {
+  padding: 1.1rem 0 0.25rem !important;
+  margin: 0 !important;
+  max-width: none;
+}
+
+/* content shows at once in a dialogue: the page's slide-in effects would also change its size
+   while the dialogue is measuring whether it fits */
+.dialogue-body .animate-on-scroll,
+.dialogue-body .animate-left,
+.dialogue-body .animate-right {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.dialogue-body .is-fitting,
+.dialogue-body .is-fitting * {
+  transition: none !important;
+}
+
+/* the dialogue's own title already names the section, so its big heading would repeat it */
+.dialogue-body .section-title {
+  display: none;
+}
+
+/* tighter spacing than the scrolling page */
+.dialogue-body p[style] {
+  margin-bottom: 1.1rem !important;
+}
+
+.dialogue-body .achievements-grid,
+.dialogue-body .awards-grid,
+.dialogue-body .education-grid,
+.dialogue-body .academic-projects-grid,
+.dialogue-body .contact-container,
+.dialogue-body .experience-grid,
+.dialogue-body .skills-container {
+  margin-top: 0 !important;
+}
+
+/* Upcoming game: Rahul's line already says it's in development; picture beside the details */
+.dialogue-body .upcoming-game-section > p[style],
+.dialogue-body .upcoming-game-section > div[style] {
+  display: none;
+}
+
+.dialogue-body .upcoming-game-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  max-width: none;
+}
+
+.dialogue-body .upcoming-game-card:hover,
+.dialogue-body .upcoming-game-card:hover .upcoming-game-image {
+  transform: none;
+}
+
+.dialogue-body .upcoming-game-image {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border-bottom: 0;
+  border-right: 3px solid #000;
+}
+
+/* Experience as a quest log (built by js/adventure.js) */
+.dialogue-body .quest-mode .experience-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 290px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.dialogue-body .quest-list {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dialogue-body .quest-mode .experience-card {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dialogue-body .quest-mode .experience-card:not(.is-active) {
+  display: none;
+}
+
+.dialogue-body .quest-mode .experience-card:hover {
+  transform: none;
+}
+
+/* in the quest log the details are always shown, not only on hover */
+.dialogue-body .quest-mode .experience-description {
+  max-height: none;
+  opacity: 1;
+  margin-bottom: 1rem;
+}
+
+.quest-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+  font-family: var(--adv-text-font);
+  font-size: 1.2rem;
+  line-height: 1.1;
+  color: #e8e8ff;
+  background: var(--adv-panel);
+  border: 2px solid var(--adv-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.quest-tab-date {
+  font-size: 1rem;
+  color: var(--adv-blue);
+}
+
+.quest-tab.in-progress .quest-tab-date::after {
+  content: '  \25CF  ACTIVE';
+  color: var(--adv-green);
+}
+
+.quest-tab:hover,
+.quest-tab:focus-visible {
+  border-color: var(--adv-yellow);
+  outline: none;
+}
+
+.quest-tab[aria-selected="true"] {
+  color: var(--adv-yellow);
+  background: #000;
+  border-color: var(--adv-yellow);
+  box-shadow: 3px 3px 0 var(--adv-red);
+}
+
+/* The page's grids pick their columns from the window width, but a dialogue is narrower than
+   the window. Inside it, grids fit as many columns as the dialogue itself has room for. */
+.dialogue-body .achievements-grid,
+.dialogue-body .awards-grid,
+.dialogue-body .education-grid,
+.dialogue-body .academic-projects-grid,
+.dialogue-body .contact-container {
+  display: grid;
+  gap: 1.25rem;
+  max-width: none;
+  justify-items: stretch;
+  align-items: stretch;
+}
+
+.dialogue-body .achievements-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.dialogue-body .awards-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.dialogue-body .education-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+
+.dialogue-body .academic-projects-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.dialogue-body .contact-container {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+/* awards normally sit in a 3-then-2 triangle; in the dialogue they just flow */
+.dialogue-body .awards-grid .award-card {
+  grid-column: auto;
+  grid-row: auto;
+  width: 100%;
+  max-width: none;
+  /* the page gives each card a fixed 450px; in the dialogue it grows to fit its text */
+  height: auto;
+  padding: 1.25rem 1rem;
+}
+
+.dialogue-body .awards-grid .award-details {
+  overflow: visible;
+}
+
+.dialogue-body .achievement-card,
+.dialogue-body .education-card,
+.dialogue-body .academic-project-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.dialogue-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 1.1rem;
+  background: #000;
+  border-top: 3px solid var(--adv-line);
+}
+
+.dialogue-count {
+  font-family: var(--adv-pixel-font);
+  font-size: 0.6rem;
+  color: var(--adv-blue);
+}
+
+/* Contact: a tighter form so the whole thing fits */
+.dialogue-body .contact-container {
+  gap: 1.25rem 1.75rem;
+  align-items: start;
+}
+
+.dialogue-body .contact-info p,
+.dialogue-body .contact-info h3 {
+  margin-bottom: 0.75rem;
+}
+
+.dialogue-body .contact-methods {
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.dialogue-body .contact-method {
+  padding: 0.75rem 1rem;
+}
+
+.dialogue-body .contact-form {
+  padding: 1.1rem 1.25rem;
+}
+
+.dialogue-body .futuristic-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.9rem;
+}
+
+.dialogue-body .futuristic-form .form-group {
+  margin-bottom: 0.7rem;
+}
+
+.dialogue-body .futuristic-form .form-group:nth-of-type(n + 3),
+.dialogue-body .futuristic-form .submit-button {
+  grid-column: 1 / -1;
+}
+
+.dialogue-body .futuristic-form textarea {
+  height: 5.5em;
+  min-height: 0;
+}
+
+/* Cards only the studio has: computer, printer, window */
+.studio-card {
+  text-align: center;
+}
+
+.dialogue-body .studio-card p {
+  max-width: 720px;
+  margin: 0 auto 1.5rem;
+  font-family: var(--adv-text-font);
+  font-size: 1.5rem;
+  line-height: 1.35;
+  color: #e8e8ff;
+}
+
+.studio-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.studio-card-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 auto 1.5rem;
+}
+
+.studio-card-icons img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 var(--adv-line);
+}
+
+/* ---------- "Back to the studio / library" button in the quick view ---------- */
+.back-to-adventure {
+  display: none;
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1100;
+  padding: 0.8rem 1rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.6rem;
+  color: #000;
+  background: var(--adv-yellow);
+  border: 3px solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--adv-red);
+  cursor: pointer;
+}
+
+html:not(.adventure) .back-to-adventure {
+  display: inline-flex;
+}
+
+.back-to-adventure:hover,
+.back-to-adventure:focus-visible {
+  background: #fff27a;
+  outline: 2px solid #fff;
+}
+
+/* =====================================================================
+   Game library (portfolio page)
+   ===================================================================== */
+.library {
+  --cart-w: 124px;
+  --cart-h: 178px;
+  --row: 214px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 2rem) 1.5rem 4rem;
+}
+
+.library-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.library-head .section-kicker {
+  margin: 0;
+}
+
+.library-title {
+  margin: 0;
+  font-family: var(--adv-pixel-font);
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  line-height: 1.3;
+  color: var(--adv-yellow);
+  text-shadow: 4px 4px 0 var(--adv-red);
+}
+
+/* the shelf: each grid row sits on a wooden board */
+.library-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--cart-w) + 24px), 1fr));
+  grid-auto-rows: var(--row);
+  padding: 0 1.25rem;
+  background-color: #1e130b;
+  background-image:
+    repeating-linear-gradient(to bottom,
+      transparent 0 calc(var(--row) - 14px),
+      #8a5a34 calc(var(--row) - 14px) calc(var(--row) - 5px),
+      #4a2c18 calc(var(--row) - 5px) var(--row));
+  border: 8px solid #4a2c18;
+  box-shadow: 8px 8px 0 #000;
+}
+
+.cartridge {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--cart-w);
+  height: var(--cart-h);
+  margin-bottom: 14px;
+  padding: 20px 8px 8px;
+  color: #fff;
+  background: #6a6a84;
+  border: 3px solid #000;
+  border-radius: 0;
+  box-shadow: inset 5px 0 0 #8a8aa6, inset -5px 0 0 #4a4a60, 4px 0 0 rgba(0, 0, 0, 0.45);
+  cursor: var(--adv-cursor-hot);
+  transition: transform 0.12s steps(2);
+}
+
+/* grip ridges on top of the cartridge */
+.cartridge::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 18px;
+  right: 18px;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, #3a3a4e 0 4px, transparent 4px 8px);
+}
+
+.cartridge.engine-unreal { background: #3b3b4f; box-shadow: inset 5px 0 0 #55556c, inset -5px 0 0 #26263a, 4px 0 0 rgba(0, 0, 0, 0.45); }
+.cartridge.engine-godot { background: #3a6ea8; box-shadow: inset 5px 0 0 #5a8fc8, inset -5px 0 0 #254f80, 4px 0 0 rgba(0, 0, 0, 0.45); }
+.cartridge.engine-flutter { background: #2a8f9e; box-shadow: inset 5px 0 0 #45b3c2, inset -5px 0 0 #1b6772, 4px 0 0 rgba(0, 0, 0, 0.45); }
+
+.cartridge-label {
+  display: block;
+  width: calc(var(--cart-w) - 26px);
+  aspect-ratio: 1;
+  background: #000;
+  border: 3px solid #000;
+  outline: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.cartridge-label img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cartridge-name {
+  margin-top: 0.5rem;
+  max-width: 100%;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.48rem;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cartridge-engine {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-top: auto;
+  font-family: var(--adv-text-font);
+  font-size: 1rem;
+  line-height: 1;
+  color: #e0e0f0;
+}
+
+.cartridge:hover,
+.cartridge:focus-visible {
+  transform: translateY(-12px);
+  outline: 3px solid var(--adv-yellow);
+  outline-offset: 2px;
+}
+
+.cartridge.featured::after {
+  content: '\2605  PICK';
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  padding: 0.35rem 0.4rem;
+  font-family: var(--adv-pixel-font);
+  font-size: 0.45rem;
+  color: #000;
+  background: var(--adv-yellow);
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 var(--adv-red);
+}
+
+/* ---------- Short screens (small laptops, browser windows that aren't full height) ---------- */
+@media (max-height: 760px) and (min-width: 768px) {
+  .dialogue {
+    padding: 0.6rem;
+  }
+
+  .dialogue-head {
+    padding: 0.5rem 0.9rem;
+    gap: 0.75rem;
+  }
+
+  .dialogue-portrait {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dialogue-text p.dialogue-title {
+    margin: 0 0 0.3rem;
+    font-size: 0.55rem;
+  }
+
+  .dialogue-text p.dialogue-line {
+    font-size: 1.3rem;
+    min-height: 0;
+  }
+
+  .dialogue-close {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dialogue-foot {
+    padding: 0.35rem 0.9rem;
+  }
+
+  .dialogue-foot .studio-btn {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .dialogue-body > .section-container,
+  .dialogue-body > .adv-block {
+    padding-top: 0.75rem !important;
+  }
+
+  .quest-tab {
+    padding: 0.25rem 0.6rem;
+    font-size: 1.1rem;
+  }
+
+  .quest-tab-date {
+    font-size: 0.95rem;
+  }
+
+  .dialogue-body .quest-list {
+    gap: 0.3rem;
+  }
+}
+
+/* ---------- Phones and small tablets ---------- */
+@media (max-width: 767px) {
+  .studio-viewport {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .studio-bar {
+    padding: 0.7rem 1rem;
+  }
+
+  .studio-bar p.studio-sentence,
+  .library-head p.studio-sentence {
+    font-size: 1.3rem;
+    width: 100%;
+  }
+
+  .studio-btn {
+    font-size: 0.5rem;
+    padding: 0.6rem 0.7rem;
+  }
+
+  .studio-inventory {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.6rem 1rem 1.25rem;
+  }
+
+  .studio-inventory-list {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .inventory-item {
+    font-size: 1.05rem;
+    padding: 0.2rem 0.4rem;
+  }
+
+  .hotspot-label {
+    font-size: 0.45rem;
+  }
+
+  .dialogue {
+    padding: 0;
+  }
+
+  .dialogue-box {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-width: 3px;
+    box-shadow: none;
+  }
+
+  .dialogue-head {
+    gap: 0.7rem;
+    padding: 0.8rem;
+  }
+
+  .dialogue-portrait {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dialogue-text p.dialogue-title {
+    font-size: 0.5rem;
+  }
+
+  .dialogue-text p.dialogue-line {
+    font-size: 1.3rem;
+    min-height: 3.75em;
+  }
+
+  .dialogue-body {
+    padding: 0 0.6rem 1rem;
+  }
+
+  .dialogue-body .upcoming-game-card {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogue-body .upcoming-game-image {
+    height: 190px;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 3px solid #000;
+  }
+
+  .dialogue-body .quest-mode .experience-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dialogue-body .futuristic-form {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogue-body .quest-list {
+    grid-row: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .dialogue-body .quest-mode .experience-card {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .quest-tab {
+    flex: none;
+    width: auto;
+    max-width: 220px;
+  }
+
+  .dialogue-foot {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .studio-card-icons img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .back-to-adventure {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    font-size: 0.5rem;
+  }
+
+  .library {
+    --cart-w: 100px;
+    --cart-h: 150px;
+    --row: 184px;
+    padding: calc(var(--nav-h) + 1.25rem) 0.75rem 5rem;
+  }
+
+  .library-shelf {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--cart-w) + 12px), 1fr));
+    padding: 0 0.4rem;
+    border-width: 6px;
+  }
+
+  .cartridge {
+    padding-top: 18px;
+  }
+
+  .cartridge-name {
+    font-size: 0.42rem;
+  }
+
+  .cartridge-engine {
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot::after,
+  .studio.hinting .hotspot::before,
+  #dialogueLine.done::after,
+  .dialogue-box,
+  .studio-toast {
+    animation: none;
+  }
+
+  .cartridge {
+    transition: none;
+  }
+}
