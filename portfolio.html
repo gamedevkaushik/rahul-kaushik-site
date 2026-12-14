@@ -12,7 +12,7 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/portfolio.css">
-  <script src="js/portfolio.js"></script>
+  <script src="js/portfolio.js" defer></script>
 </head>
 
 <body>
@@ -92,14 +92,31 @@
       <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">×</button>
       <div class="mobile-nav">
         <a href="index.html">Home</a>
-        <a href="index.html#about">About</a>
-        <a href="portfolio.html" class="active">Portfolio</a>
         <a href="index.html#upcoming-game">Upcoming Game</a>
+        <a href="portfolio.html" class="active">Portfolio</a>
+        <a href="index.html#about">About</a>
         <a href="index.html#experience">Experience</a>
         <a href="index.html#awards">Awards</a>
         <a href="index.html#education">Education</a>
         <a href="index.html#contact">Contact</a>
         <a href="files/Resume_Rahul_Kaushik.pdf" download>📄 Resume</a>
+      </div>
+      <div class="mobile-social" aria-label="Social profiles">
+        <a href="https://www.linkedin.com/in/game-dev-kaushik/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <img src="files/socialprofiles/linkedin.png" alt="LinkedIn">
+        </a>
+        <a href="https://gamedevkaushik.itch.io" target="_blank" rel="noopener noreferrer" aria-label="Itch.io">
+          <img src="files/socialprofiles/itch.png" alt="itch.io">
+        </a>
+        <a href="https://github.com/gamedevkaushik" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <img src="files/socialprofiles/github.png" alt="GitHub">
+        </a>
+        <a href="https://www.instagram.com/gamedev.kaushik" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <img src="files/socialprofiles/insta.png" alt="Instagram">
+        </a>
+        <a href="https://twitter.com/gamedevkaushik" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <img src="files/socialprofiles/x.jpg" alt="X">
+        </a>
       </div>
     </div>
   </div>
@@ -140,26 +157,34 @@
 
       <div class="portfolio-grid">
         <div class="project-card"
-          data-features='["AR-powered measurement using device camera","Measure distances, areas, and volumes accurately","Multiple measurement units (metric and imperial)","Save and share measurement results","User-friendly interface with intuitive controls","Perfect for home improvement and professional use"]'>
+          data-features='["New app rebuilt in Flutter, migrated from the original Unity app","Cloud-based practice management for ABA therapy providers","HIPAA-compliant handling of client data","Session data collection on mobile devices","Scheduling for clients and staff","Revenue cycle management","Paperless workflow across Android and iOS"]'>
           <img src="files/projecticons/icon_measure.png" alt="Measure PM" class="project-image">
           <div class="project-header">
             <div class="project-info">
               <h3 class="project-title">Measure PM</h3>
             </div>
           </div>
-          <div class="tech-stack-highlight">
-            <img src="files/gameengines/unity.png" alt="Unity" style="width: 24px; height: 24px; object-fit: contain;">
-            <span style="color: var(--white); font-weight: 700; font-size: 1rem;">Unity</span>
+          <div class="tech-stack-highlight tech-stack-multi" title="Original app built in Unity, new app in Flutter">
+            <span class="tech-item">
+              <img src="files/gameengines/flutter.svg" alt="Flutter" style="width: 24px; height: 24px; object-fit: contain;">
+              <span style="color: var(--white); font-weight: 700; font-size: 1rem;">Flutter</span>
+            </span>
+            <span class="tech-stack-sep" aria-hidden="true">•</span>
+            <span class="tech-item">
+              <img src="files/gameengines/unity.png" alt="Unity" style="width: 24px; height: 24px; object-fit: contain;">
+              <span style="color: var(--white); font-weight: 700; font-size: 1rem;">Unity</span>
+            </span>
           </div>
           <div class="project-links">
             <a href="https://play.google.com/store/apps/details?id=com.measuresoftware.app&hl=en_IN"
               target="_blank">Android</a>
-            <a href="https://apps.apple.com/in/app/measurepm/id1493856868" target="_blank">IOS</a>
+            <a href="https://apps.apple.com/in/app/measurepm/id1493856868" target="_blank">iOS</a>
           </div>
           <div class="card-separator"></div>
           <p class="project-description">It is a cloud-based innovative, comprehensive, effective, paperless suite of
             HIPAA-compliant tools delivering Practice Management, Data Collection, Scheduling, and Revenue Cycle
-            Management for ABA Therapy providers.</p>
+            Management for ABA Therapy providers. Originally developed in Unity, the app has now been rebuilt in
+            Flutter.</p>
           <div class="card-separator"></div>
           <button class="view-features-btn" onclick="openGamePopup(this)">View Features</button>
         </div>
@@ -482,8 +507,14 @@
           <div class="project-header">
             <div class="project-info">
               <h3 class="project-title">Project Echo</h3>
-              <span>Godot • </span>
             </div>
+          </div>
+          <div class="tech-stack-highlight">
+            <img src="files/gameengines/godot.png" alt="Godot" style="width: 24px; height: 24px; object-fit: contain;">
+            <span style="color: var(--white); font-weight: 700; font-size: 1rem;">Godot</span>
+          </div>
+          <div class="project-links">
+            <a href="https://gamedevkaushik.itch.io/project-echo" target="_blank">Play on itch.io</a>
           </div>
           <div class="card-separator"></div>
           <p class="project-description">Play with Time, Team Up with Your Own Echoes! Solve brain-twisting puzzles in
@@ -491,9 +522,6 @@
             complete a run, an "Echo" of your previous self replays your recorded actions. </p>
           <div class="card-separator"></div>
           <button class="view-features-btn" onclick="openGamePopup(this)">View Features</button>
-          <div class="project-links">
-            <a href="https://gamedevkaushik.itch.io/project-echo" target="_blank">Play on itch.io</a>
-          </div>
         </div>
         <div class="project-card"
           data-features='["Mouse-only control system - no brakes, no steering wheel","Time manipulation mechanics - slow motion with limited duration","10 seconds of total slowmo per run - strategic resource management","Physics-based car rotation and movement","High score system - chase the perfect lap time","Unity 20th Anniversary Game Jam submission"]'>
