@@ -67,12 +67,31 @@ for i, y in enumerate((140, 146, 153, 161, 170)):
     nxt = (146, 153, 161, 170, 180)[i]
     for x in range(10 + i * 13, W, 52):
         rect(x, y, 1, nxt - y, "#2e1e33")          # plank seams
-# rug
-rect(96, 156, 152, 15, "#5c1d3f")
-rect(96, 156, 152, 1, "#ff3b6b"); rect(96, 170, 152, 1, "#ff3b6b")
-rect(96, 156, 1, 15, "#ff3b6b"); rect(247, 156, 1, 15, "#ff3b6b")
-for x in range(102, 244, 8):
-    rect(x, 163, 2, 1, "#ffd400")
+# rug: rounded corners, a red border band, a woven field with diamonds,
+# a game controller in the middle, and tassels on the short ends
+RX, RY, RW, RH = 100, 153, 144, 22
+rect(RX + 2, RY + RH, RW - 4, 1, "#00000055")            # shadow on the floor
+rect(RX + 1, RY, RW - 2, RH, "#8a2040")                  # outer edge (corners cut)
+rect(RX, RY + 1, RW, RH - 2, "#8a2040")
+rect(RX + 2, RY + 2, RW - 4, RH - 4, "#ff3b6b")          # border band
+rect(RX + 3, RY + 3, RW - 6, RH - 6, "#5c1d3f")          # field
+for wy in range(RY + 3, RY + RH - 3):                    # woven texture
+    for wx in range(RX + 3 + (wy % 2) * 2, RX + RW - 3, 4):
+        rect(wx, wy, 1, 1, "#6a2349")
+rect(RX + 5, RY + 5, RW - 10, 1, "#c99700")              # inner pinstripe
+rect(RX + 5, RY + RH - 6, RW - 10, 1, "#c99700")
+rect(RX + 5, RY + 5, 1, RH - 10, "#c99700")
+rect(RX + RW - 6, RY + 5, 1, RH - 10, "#c99700")
+diamond = ["...y...", ".yybyy.", "yybbbyy", ".yybyy.", "...y..."]
+mid = RX + RW // 2
+for cx in range(RX + 15, RX + RW - 10, 14):
+    if abs(cx - mid) > 12:
+        sprite(cx - 3, RY + RH // 2 - 2, diamond, {"y": "#ffd400", "b": "#3ec6ff"})
+sprite(mid - 5, RY + RH // 2 - 2, [".yyyyyyyyy.", "yykyyyyykyy", "ykkkyyykyky", "yykyyyyykyy", "yy.......yy"],
+       {"y": "#ffd400", "k": "#5c1d3f"})
+for ty in range(RY + 2, RY + RH - 2, 2):                 # tassels
+    rect(RX - 3, ty, 3, 1, "#f4e8c1")
+    rect(RX + RW, ty, 3, 1, "#f4e8c1")
 
 # ---------- Window: the outside world ----------
 rect(120, 10, 64, 50, "#4a2c18")
