@@ -13,6 +13,18 @@
   <link rel="stylesheet" href="css/portfolio.css">
   <!-- Retro arcade design, layered over the page styles (active via data-theme="arcade" on <html>) -->
   <link rel="stylesheet" href="css/theme-arcade.css">
+  <!-- Point-and-click views: the studio (home) and the game library (portfolio) -->
+  <link rel="stylesheet" href="css/adventure.css">
+  <script>
+    // The point-and-click view is the default; "quick" shows the plain scrolling page.
+    // Set before the page draws so it doesn't flash the wrong view.
+    try {
+      if (localStorage.getItem('site-view') !== 'quick') document.documentElement.classList.add('adventure');
+    } catch (e) {
+      document.documentElement.classList.add('adventure');
+    }
+  </script>
+  <script src="js/adventure.js" defer></script>
   <script src="js/portfolio.js" defer></script>
 </head>
 
@@ -66,6 +78,21 @@
       <span></span>
     </button>
   </nav>
+
+  <!-- Game library (default view): js/adventure.js builds a cartridge for every project card below.
+       Picking one opens the same details popup as "View Features". -->
+  <section id="library" class="library" aria-labelledby="libraryTitle">
+    <div class="library-head">
+      <small class="section-kicker" aria-hidden="true">Game Library</small>
+      <h1 class="library-title" id="libraryTitle">Pick a cartridge</h1>
+      <p class="studio-sentence" id="librarySentence" aria-live="polite">Every game and app I've worked on is on this shelf. Pick one to take a look.</p>
+      <div class="studio-actions">
+        <a class="studio-btn" href="index.html">&#9664; Back to the studio</a>
+        <button class="studio-btn" type="button" id="libraryQuick">&#9193; Quick view</button>
+      </div>
+    </div>
+    <div class="library-shelf" id="libraryShelf"></div>
+  </section>
 
   <div class="floating-social" id="floatingSocial">
     <a href="https://www.linkedin.com/in/game-dev-kaushik/" target="_blank" rel="noopener noreferrer"
@@ -642,5 +669,7 @@
       </div>
     </div>
   </section>
+
+  <button class="back-to-adventure" type="button" id="backToAdventure">&#128377; Back to the game library</button>
 </body>
 </html>
