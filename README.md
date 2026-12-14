@@ -11,12 +11,18 @@ Personal website and game portfolio of Rahul Kaushik, a game developer and devel
 | [`index.html`](index.html) | Home: intro, upcoming game, about and technical skills, work experience, awards, education and a contact form |
 | [`portfolio.html`](portfolio.html) | A "Featured Game" that changes every week, plus cards for all published projects with a details popup |
 
-Both pages work on desktop and mobile. On small screens the navbar becomes a hamburger menu, and the social links move into that menu.
+Both pages work on desktop and mobile. Below 1280px wide the navbar becomes a hamburger menu, and on phones the social links move into that menu.
+
+## Design
+
+The site uses a **retro arcade** look: a near-black "cabinet" background with faint CRT scanlines, arcade yellow, red and green, chunky pixel borders and pixel fonts. Each section title has a small game-themed label above it, for example "Quest Log" above Experience and "Achievements Unlocked" above Awards.
+
+The arcade design lives in [`css/theme-arcade.css`](css/theme-arcade.css), layered on top of the page stylesheets. It applies through `data-theme="arcade"` on the `<html>` tag of both pages, so removing that attribute and the stylesheet link brings back the plain base design.
 
 ## Tech
 
 - Plain HTML, CSS and JavaScript: no framework, no build step and no dependencies to install
-- Roboto font from Google Fonts
+- Fonts from Google Fonts: Press Start 2P (headings and buttons) and VT323 (text)
 - Hosted on GitHub Pages
 
 ## Project structure
@@ -26,6 +32,7 @@ index.html              Home page
 portfolio.html          Portfolio page
 css/index.css           Styles for the home page
 css/portfolio.css       Styles for the portfolio page
+css/theme-arcade.css    Retro arcade design, shared by both pages
 js/index.js             Home page: menus, scroll effects, contact form
 js/portfolio.js         Portfolio page: featured game data and rotation, popup, menus
 files/

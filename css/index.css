@@ -685,6 +685,23 @@
     position: relative;
   }
 
+  /* Game-themed label shown above each section title (e.g. "Quest Log") */
+  .section-kicker {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    margin-bottom: 0.35rem;
+  }
+
+  .section-kicker::before {
+    content: '// ';
+    opacity: 0.6;
+  }
+
   .section-title::after {
     display: none;
   }
@@ -1750,8 +1767,8 @@
     left: 100%;
   }
 
-  /* Mobile Navigation */
-  @media (max-width: 992px) {
+  /* Mobile Navigation: the full navbar needs about 1280px, so use the menu below that */
+  @media (max-width: 1279px) {
     .top-navbar {
       padding: 1rem 1.5rem;
     }
@@ -1769,7 +1786,7 @@
     }
   }
 
-  @media (min-width: 993px) {
+  @media (min-width: 1280px) {
     .hamburger-menu {
       display: none;
     }

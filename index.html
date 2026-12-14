@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="arcade">
 
 <head>
   <meta charset="UTF-8">
@@ -7,10 +7,11 @@
   <title>Rahul Kaushik - Game Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Roboto:wght@300;400;500;700;900&family=Source+Sans+Pro:wght@300;400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
+  <!-- Arcade fonts: Press Start 2P (headings, buttons) and VT323 (text) -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/index.css">
+  <!-- Retro arcade design, layered over the page styles (active via data-theme="arcade" on <html>) -->
+  <link rel="stylesheet" href="css/theme-arcade.css">
   <script src="js/index.js"></script>
 </head>
 
@@ -161,7 +162,7 @@
   <section id="upcoming-game">
     <div class="section-container animate-on-scroll upcoming-game-section">
       <h2 class="section-title">
-        <span>Upcoming Game</span>
+        <small class="section-kicker" aria-hidden="true">Next Level Loading</small><span>Upcoming Game</span>
       </h2>
 
       <p
@@ -201,7 +202,7 @@
   <section id="about">
     <div class="section-container animate-on-scroll">
       <h2 class="section-title">
-        <span>About Me</span>
+        <small class="section-kicker" aria-hidden="true">Player Profile</small><span>About Me</span>
       </h2>
 
       <p
@@ -246,7 +247,7 @@
       </div>
 
       <h2 class="section-title" style="margin-top: 4rem;">
-        <span>Technical Skills</span>
+        <small class="section-kicker" aria-hidden="true">Skill Tree</small><span>Technical Skills</span>
       </h2>
 
       <div class="skills-container">
@@ -270,7 +271,7 @@
   <section id="experience">
     <div class="section-container animate-on-scroll">
       <h2 class="section-title">
-        <span>Experience</span>
+        <small class="section-kicker" aria-hidden="true">Quest Log</small><span>Experience</span>
       </h2>
 
       <div class="experience-grid">
@@ -597,7 +598,7 @@
   <section id="awards">
     <div class="section-container animate-on-scroll">
       <h2 class="section-title">
-        <span>Awards & Recognition</span>
+        <small class="section-kicker" aria-hidden="true">Achievements Unlocked</small><span>Awards & Recognition</span>
       </h2>
 
       <div class="awards-grid">
@@ -655,7 +656,7 @@
   <section id="education">
     <div class="section-container animate-on-scroll">
       <h2 class="section-title">
-        <span>Education</span>
+        <small class="section-kicker" aria-hidden="true">Training Grounds</small><span>Education</span>
       </h2>
 
       <div class="education-grid">
@@ -705,7 +706,7 @@
       </div>
 
       <h2 class="section-title" style="margin-top: 4rem;">
-        <span>Academic Game Projects</span>
+        <small class="section-kicker" aria-hidden="true">Early Builds</small><span>Academic Game Projects</span>
       </h2>
 
       <div class="academic-projects-grid">
@@ -735,7 +736,7 @@
   <section id="contact">
     <div class="section-container animate-on-scroll">
       <h2 class="section-title">
-        <span>Get In Touch</span>
+        <small class="section-kicker" aria-hidden="true">Join the Party</small><span>Get In Touch</span>
       </h2>
 
       <div class="contact-container">

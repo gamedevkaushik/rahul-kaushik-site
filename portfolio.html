@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="arcade">
 
 <head>
   <meta charset="UTF-8">
@@ -7,11 +7,12 @@
   <title>Rahul Kaushik - Game Developer Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Roboto:wght@300;400;500;700;900&family=Source+Sans+Pro:wght@300;400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
 
+  <!-- Arcade fonts: Press Start 2P (headings, buttons) and VT323 (text) -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/portfolio.css">
+  <!-- Retro arcade design, layered over the page styles (active via data-theme="arcade" on <html>) -->
+  <link rel="stylesheet" href="css/theme-arcade.css">
   <script src="js/portfolio.js" defer></script>
 </head>
 
@@ -129,7 +130,7 @@
     <!-- Featured Games in Header -->
     <div class="header-featured-section">
       <h2 class="header-featured-title">
-        <span>Featured Game</span>
+        <small class="section-kicker" aria-hidden="true">Spotlight</small><span>Featured Game</span>
       </h2>
       <p class="header-featured-description">
         Discover our standout games! A new featured title is selected weekly to showcase the diversity and quality of
@@ -145,7 +146,7 @@
   <section>
     <div class="section-container">
       <h2 class="section-title">
-        <span>All Projects</span>
+        <small class="section-kicker" aria-hidden="true">Game Library</small><span>All Projects</span>
       </h2>
 
       <p
