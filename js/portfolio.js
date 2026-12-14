@@ -4,7 +4,7 @@ const featuredGamesPool = {
       image: 'files/projecticons/icon_racetime.png',
       title: 'Race_Time',
       tech: 'Unity',
-      links: '<span>Unity • </span><a href="https://gamedevkaushik.itch.io/race-time" target="_blank">PLay on itch.io</a>',
+      links: '<span>Unity • </span><a href="https://gamedevkaushik.itch.io/race-time" target="_blank">Play on itch.io</a>',
       description: 'A high-speed racing challenge where control meets chaos! Control your car using only the mouse to slow down time and rotate the car with pinpoint precision. You only get 10 seconds of total slowmo for the entire run - master the art of timing and angle!',
       features: [
         'Mouse-only control system - no brakes, no steering wheel',
@@ -93,16 +93,17 @@ const featuredGamesPool = {
     'Measure PM': {
       image: 'files/projecticons/icon_measure.png',
       title: 'Measure PM',
-      tech: 'Unity',
-      links: '<span>Unity • </span><a href="https://play.google.com/store/apps/details?id=com.measuresoftware.app&hl=en_IN" target="_blank">Android</a> <a href="https://apps.apple.com/in/app/measurepm/id1493856868" target="_blank">IOS</a>',
-      description: 'It is a cloud-based innovative, comprehensive, effective, paperless suite of HIPAA-compliant tools delivering Practice Management, Data Collection, Scheduling, and Revenue Cycle Management for ABA Therapy providers.',
+      tech: ['Flutter', 'Unity'], // new app in Flutter, original app in Unity
+      links: '<span>Flutter • </span><a href="https://play.google.com/store/apps/details?id=com.measuresoftware.app&hl=en_IN" target="_blank">Android</a> <a href="https://apps.apple.com/in/app/measurepm/id1493856868" target="_blank">iOS</a>',
+      description: 'It is a cloud-based innovative, comprehensive, effective, paperless suite of HIPAA-compliant tools delivering Practice Management, Data Collection, Scheduling, and Revenue Cycle Management for ABA Therapy providers. Originally developed in Unity, the app has now been rebuilt in Flutter.',
       features: [
-        'AR-powered measurement using device camera',
-        'Measure distances, areas, and volumes accurately',
-        'Multiple measurement units (metric and imperial)',
-        'Save and share measurement results',
-        'User-friendly interface with intuitive controls',
-        'Perfect for home improvement and professional use'
+        'New app rebuilt in Flutter, migrated from the original Unity app',
+        'Cloud-based practice management for ABA therapy providers',
+        'HIPAA-compliant handling of client data',
+        'Session data collection on mobile devices',
+        'Scheduling for clients and staff',
+        'Revenue cycle management',
+        'Paperless workflow across Android and iOS'
       ]
     }
   };
@@ -142,22 +143,39 @@ const featuredGamesPool = {
   // Generate featured card HTML
   function generateFeaturedCard(gameKey) {
     const game = featuredGamesPool[gameKey];
-    const featuresJSON = JSON.stringify(game.features);
+    // Escape for use inside a single-quoted HTML attribute
+    const featuresJSON = JSON.stringify(game.features)
+      .replace(/&/g, '&amp;')
+      .replace(/'/g, '&#39;');
 
     // Parse links to separate tech and url
     // Expected format: <span>Tech • </span><a href="url">Text</a>
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = game.links;
 
-    const linkElement = tempDiv.querySelector('a');
+    const anchors = Array.from(tempDiv.querySelectorAll('a'));
+    const linkElement = anchors[0];
     const linkUrl = linkElement ? linkElement.getAttribute('href') : '#';
     const linkText = linkElement ? linkElement.textContent : 'Learn More';
+    // All store links, read by the popup (not shown on the card itself)
+    const popupLinksHTML = anchors.map(a => a.outerHTML).join('');
 
-    // Determine tech icon
-    let techIcon = '';
-    if (game.tech === 'Unity') {
-      techIcon = '<img src="files/gameengines/unity.png" alt="Unity" style="width: 24px; height: 24px; object-fit: contain;">';
-    }
+    // Build the engine badge; `tech` may be one name or a list (e.g. ['Flutter', 'Unity'])
+    const techIcons = {
+      Unity: 'files/gameengines/unity.png',
+      Flutter: 'files/gameengines/flutter.svg',
+      Godot: 'files/gameengines/godot.png',
+      Unreal: 'files/gameengines/unreal.png'
+    };
+    const techList = Array.isArray(game.tech) ? game.tech : [game.tech];
+    const techBadgeHTML = techList.map(name => {
+      const icon = techIcons[name]
+        ? `<img src="${techIcons[name]}" alt="${name}" style="width: 24px; height: 24px; object-fit: contain;">`
+        : '';
+      const item = `${icon}<span style="color: var(--white); font-weight: 700; font-size: 1rem;">${name}</span>`;
+      return techList.length > 1 ? `<span class="tech-item">${item}</span>` : item;
+    }).join('<span class="tech-stack-sep" aria-hidden="true">•</span>');
+    const techBadgeClass = techList.length > 1 ? 'tech-stack-highlight tech-stack-multi' : 'tech-stack-highlight';
 
     return `
       <div class="featured-card" data-features='${featuresJSON}'>
@@ -170,11 +188,12 @@ const featuredGamesPool = {
             </div>
           </div>
           
-          <div class="tech-stack-highlight">
-            ${techIcon}
-            <span style="color: var(--white); font-weight: 700; font-size: 1rem;">${game.tech}</span>
+          <div class="${techBadgeClass}">
+            ${techBadgeHTML}
           </div>
           
+          <div class="project-links" style="display: none;">${popupLinksHTML}</div>
+
           <div class="card-separator"></div>
           <p class="project-description">${game.description}</p>
           <div class="card-separator"></div>

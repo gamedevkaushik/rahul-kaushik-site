@@ -283,33 +283,33 @@
     top: 1rem;
     right: 1rem;
     z-index: 1001;
-    width: 50px;
-    height: 50px;
-    background: var(--primary-bg);
-    border: 2px solid var(--primary-accent);
-    border-radius: 0;
+    width: 48px;
+    height: 48px;
+    background: var(--primary-color);
+    border: none;
+    border-radius: var(--radius-md);
     cursor: pointer;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 5px;
     padding: 0.75rem;
-    box-shadow: var(--shadow-md);
-    transition: all 0.3s ease;
+    box-shadow: var(--elevation-2);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .hamburger-menu span {
     display: block;
-    width: 25px;
-    height: 3px;
-    background: var(--white);
+    width: 24px;
+    height: 2px;
+    background: var(--text-on-primary);
     border-radius: 2px;
-    transition: all 0.3s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .hamburger-menu:hover {
-    background: var(--primary-accent);
-    box-shadow: var(--shadow-lg);
+    background: var(--primary-light);
+    box-shadow: var(--elevation-3);
   }
 
   .hamburger-menu.active span:nth-child(1) {
@@ -331,13 +331,13 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.95);
+    background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     z-index: 10000;
     display: none;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .mobile-menu-overlay.active {
@@ -348,12 +348,13 @@
   .mobile-menu-content {
     width: 100%;
     max-width: 400px;
-    background: var(--card-bg);
-    border-right: 3px solid var(--primary-accent);
-    padding: 2rem;
+    background: var(--surface);
+    border-right: none;
+    padding: var(--spacing-xl);
     overflow-y: auto;
     position: relative;
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--elevation-5);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   }
 
   .mobile-menu-close {
@@ -363,21 +364,22 @@
     width: 40px;
     height: 40px;
     background: transparent;
-    border: 2px solid var(--primary-accent);
-    border-radius: 0;
-    color: var(--primary-accent);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    color: var(--text-primary);
     font-size: 1.5rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 10;
   }
 
   .mobile-menu-close:hover {
-    background: var(--primary-accent);
-    color: var(--white);
+    background: rgba(234, 67, 53, 0.1);
+    color: #ea4335;
+    border-color: #ea4335;
     transform: rotate(90deg);
   }
 
@@ -391,15 +393,15 @@
   .mobile-nav a {
     color: var(--text-primary);
     text-decoration: none;
-    padding: 1rem 1.5rem;
-    border-radius: 0;
-    font-weight: 600;
-    font-size: 1rem;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 0.875rem;
     font-family: var(--font-ui);
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border: 1px solid transparent;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    text-transform: none;
+    letter-spacing: 0.5px;
+    border: none;
     position: relative;
   }
 
@@ -409,11 +411,40 @@
 
   .mobile-nav a:hover,
   .mobile-nav a.active {
-    color: var(--white);
-    background: var(--primary-accent);
-    border-color: var(--primary-accent);
+    color: var(--text-on-primary);
+    background: var(--primary-color);
+    border-color: var(--primary-color);
     transform: translateX(4px);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--elevation-1);
+  }
+
+  /* Social links inside the mobile menu (the floating bar is hidden on small screens) */
+  .mobile-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--border-color);
+  }
+
+  .mobile-social a {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mobile-social a img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mobile-social a:hover {
+    transform: translateY(-2px);
   }
 
   /* Header - Hero Section Material Design */
@@ -1553,6 +1584,18 @@
     font-family: var(--font-heading);
     font-weight: 600;
     font-size: 1.1rem;
+  }
+
+  .contact-details a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .contact-details a:hover,
+  .contact-details a:focus-visible {
+    color: var(--primary-color);
+    text-decoration: underline;
   }
 
   .contact-details p {

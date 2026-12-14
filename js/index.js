@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('header');
     const navLinks = document.querySelectorAll('.nav a[href^="#"]');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav a');
+    // Section links in both menus, highlighted as the page scrolls
+    const sectionLinks = document.querySelectorAll('.nav a[href^="#"], .mobile-nav a[href^="#"]');
     const hamburgerMenu = document.getElementById('hamburgerMenu');
     const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
     const mobileMenuClose = document.getElementById('mobileMenuClose');
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         current = 'contact';
       }
 
-      navLinks.forEach(link => {
+      sectionLinks.forEach(link => {
         const matches = link.getAttribute('href') === `#${current}`;
         if (matches) {
           link.classList.add('active');
