@@ -59,6 +59,9 @@
 
   // ------------------------------------------------------------------ Studio (home page)
 
+  // Seconds in the room without finding anything new before the Hint button asks for attention
+  const HINT_AFTER = 20;
+
   // Tour order. "topic" is the plain name of what's inside, shown on phones. "block" is the part of the page shown in the dialogue; "build" makes content
   // that only exists in the studio. "hash" is the link that opens it; "nav" is the menu item
   // to highlight when that differs.
@@ -150,7 +153,11 @@
     const body = document.getElementById('dialogueBody');
     const count = document.getElementById('dialogueCount');
     if (touch) sentence.textContent = sentence.dataset.touch;
-    const defaultSentence = sentence.textContent;
+    let restSentence = sentence.textContent; // shown whenever nothing is hovered
+    function setRestSentence(text) {
+      if (sentence.textContent === restSentence) sentence.textContent = text;
+      restSentence = text;
+    }
 
     const byKey = new Map(HOTSPOTS.map((h, i) => [h.key, Object.assign(h, { index: i })]));
     const explored = new Set(JSON.parse(read('studio-explored') || '[]').filter(k => byKey.has(k)));
@@ -178,8 +185,8 @@
       if (!touch) {
         btn.addEventListener('mouseenter', () => { sentence.textContent = spot.action; });
         btn.addEventListener('focus', () => { sentence.textContent = spot.action; });
-        btn.addEventListener('mouseleave', () => { sentence.textContent = defaultSentence; });
-        btn.addEventListener('blur', () => { sentence.textContent = defaultSentence; });
+        btn.addEventListener('mouseleave', () => { sentence.textContent = restSentence; });
+        btn.addEventListener('blur', () => { sentence.textContent = restSentence; });
       }
       btn.addEventListener('click', () => open(spot.key, btn));
       spot.button = btn;
@@ -214,6 +221,7 @@
     function markExplored(key) {
       if (explored.has(key)) return;
       explored.add(key);
+      stopNudge();
       store('studio-explored', JSON.stringify([...explored]));
       updateProgress();
       if (explored.size === HOTSPOTS.length) toast('&#127942; Achievement unlocked: explored the whole studio!');
@@ -229,10 +237,42 @@
     // --- Buttons in the bar
     document.getElementById('studioTour').addEventListener('click', e => open(HOTSPOTS[0].key, e.currentTarget));
     document.getElementById('studioQuick').addEventListener('click', () => setView('quick'));
-    document.getElementById('studioHint').addEventListener('click', () => {
+
+    // --- Hint: opens the list of things in the room and flashes every object. Like a hint in a game,
+    // it stays out of the way until the visitor hasn't found anything new for HINT_AFTER seconds.
+    const hint = document.getElementById('studioHint');
+    const things = document.getElementById('studioThings');
+    const welcome = restSentence;
+    let idle = 0;
+
+    function stopNudge() {
+      idle = 0;
+      hint.classList.remove('nudge');
+      setRestSentence(welcome);
+    }
+
+    hint.addEventListener('click', () => {
+      const show = things.hidden;
+      things.hidden = !show;
+      hint.setAttribute('aria-expanded', String(show));
+      stopNudge();
+      layout();
+      if (!show) return;
       studio.classList.add('hinting');
       setTimeout(() => studio.classList.remove('hinting'), 2600);
+      // on phones the list opens below the screen: bring it into view
+      things.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     });
+
+    setInterval(() => {
+      // only time spent looking around the room counts, not reading a dialogue or being in another tab
+      const looking = isAdventure() && !document.hidden && !current && things.hidden;
+      if (!looking || explored.size === HOTSPOTS.length || hint.classList.contains('nudge')) return;
+      idle += 1;
+      if (idle < HINT_AFTER) return;
+      hint.classList.add('nudge');
+      setRestSentence(`Stuck? ${touch ? 'Tap' : 'Click'} Hint to see what's left.`);
+    }, 1000);
 
     // --- Stage size: the whole room always fits the width of the screen, nothing to pan
     function layout() {
@@ -247,7 +287,7 @@
       // the picture's own shape, from the width/height on its <img>
       const art = stage.querySelector('.studio-art');
       const ratio = art ? art.getAttribute('width') / art.getAttribute('height') : 16 / 9;
-      stage.style.width = `${Math.round(Math.min(studio.clientWidth, avail * ratio))}px`;
+      stage.style.width = `${Math.floor(Math.min(studio.clientWidth, avail * ratio))}px`; // rounding up would make the page scroll by 1px
     }
     window.addEventListener('resize', layout);
     window.addEventListener('load', layout);

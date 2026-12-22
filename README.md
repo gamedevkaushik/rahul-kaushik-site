@@ -13,7 +13,7 @@ Personal website and game portfolio of Rahul Kaushik, a game developer and devel
 
 Each page has two views:
 
-- **Point-and-click view (default).** The home page opens on a pixel-art game studio. Clicking an object, such as the trophy shelf, the quest board or Rahul himself, opens a dialogue box with that part of the page. There's a guided tour, a hint button that shows every object, and a list of things in the room that tracks what you've explored. The portfolio page opens on a game library: a shelf with one cartridge per project, which opens the details popup.
+- **Point-and-click view (default).** The home page opens on a pixel-art game studio. Clicking an object, such as the trophy shelf, the quest board or Rahul himself, opens a dialogue box with that part of the page. There's a guided tour and a Hint button. Hint flashes every object and opens a list of things in the room that tracks what you've explored. It starts closed, and the button lights up when a visitor hasn't found anything new for 20 seconds (`HINT_AFTER` in `js/adventure.js`). The portfolio page opens on a game library: a shelf with one cartridge per project, which opens the details popup.
 - **Quick view.** The plain scrolling page with everything on it, for anyone who wants the facts fast. The **Quick view** button switches to it and a **Back to the studio** button switches back. The choice is remembered in the browser.
 
 Both pages work on desktop and mobile. Below 1280px wide the navbar becomes a hamburger menu, and on phones the social links move into that menu. On phones and tablets held upright, the studio is drawn as two floors so the whole room fits on the screen. Touch screens always show a name on each object ("Experience", "Contact"), since there is no mouse to hover with.
@@ -112,7 +112,7 @@ Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the nav
 
 ### Making changes show up
 
-The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=15`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=15` to `?v=16`). Every visitor then gets the new file instead of the copy they already have.
+The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=16`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=16` to `?v=17`). Every visitor then gets the new file instead of the copy they already have.
 
 ## Deployment
 
