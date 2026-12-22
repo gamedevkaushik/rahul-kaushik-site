@@ -14,6 +14,10 @@
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // touch screens have no hover: names must be visible without it, and hover effects would stick after a tap
+  const touch = window.matchMedia('(hover: none)').matches;
+  // phones and tablets held upright show the two-floor room (same condition as in index.html and css/adventure.css)
+  const tallRoom = window.matchMedia('(max-width: 1024px) and (orientation: portrait)');
   const isAdventure = () => root.classList.contains('adventure');
 
   // Hook for js/index.js, defined now because index.js runs its setup first. The studio fills in
@@ -55,31 +59,31 @@
 
   // ------------------------------------------------------------------ Studio (home page)
 
-  // Tour order. "block" is the part of the page shown in the dialogue; "build" makes content
+  // Tour order. "topic" is the plain name of what's inside, shown on phones. "block" is the part of the page shown in the dialogue; "build" makes content
   // that only exists in the studio. "hash" is the link that opens it; "nav" is the menu item
   // to highlight when that differs.
   const HOTSPOTS = [
-    { key: 'about', action: 'Talk to Rahul', hash: '#about', block: '#about-me',
+    { key: 'about', topic: 'About me', action: 'Talk to Rahul', hash: '#about', block: '#about-me',
       line: "Hey, I'm Rahul! I've been making games for over ten years: mobile hits, VR adventures and everything in between." },
-    { key: 'upcoming-game', action: 'Play the arcade cabinet', hash: '#upcoming-game', block: '#upcoming-game > .section-container',
+    { key: 'upcoming-game', topic: 'Upcoming game', action: 'Play the arcade cabinet', hash: '#upcoming-game', block: '#upcoming-game > .section-container',
       line: "This cabinet is running my next game, Race_Time. It's still in development, but you can already play it on itch.io." },
-    { key: 'portfolio', action: 'Use the computer', build: buildPortfolio,
+    { key: 'portfolio', topic: 'Portfolio', action: 'Use the computer', build: buildPortfolio,
       line: 'My whole game library lives on this machine. Fifteen-plus published games and counting.' },
-    { key: 'skills', action: 'Browse the bookshelf', hash: '#skills', nav: '#about', block: '#skills',
+    { key: 'skills', topic: 'Skills', action: 'Browse the bookshelf', hash: '#skills', nav: '#about', block: '#skills',
       line: "Every engine and language I've levelled up in. The Unity books are the most worn out." },
-    { key: 'experience', action: 'Read the quest board', hash: '#experience', block: '#experience > .section-container', layout: 'quest-log',
+    { key: 'experience', topic: 'Experience', action: 'Read the quest board', hash: '#experience', block: '#experience > .section-container', layout: 'quest-log',
       line: "Every team I've worked with, pinned up like quests. The one at the top is still in progress." },
-    { key: 'awards', action: 'Inspect the trophy shelf', hash: '#awards', block: '#awards > .section-container',
+    { key: 'awards', topic: 'Awards', action: 'Inspect the trophy shelf', hash: '#awards', block: '#awards > .section-container',
       line: "A few things I've won along the way. I dust them for special occasions." },
-    { key: 'education', action: 'Look at the diplomas', hash: '#education', block: '#education-list',
+    { key: 'education', topic: 'Education', action: 'Look at the diplomas', hash: '#education', block: '#education-list',
       line: 'Where I trained before going pro. Framed, of course.' },
-    { key: 'early-builds', action: 'Open the box of old builds', hash: '#early-builds', nav: '#education', block: '#early-builds',
+    { key: 'early-builds', topic: 'Student games', action: 'Open the box of old builds', hash: '#early-builds', nav: '#education', block: '#early-builds',
       line: 'Games I made as a student. Rough edges, lots of heart.' },
-    { key: 'contact', action: 'Pick up the telephone', hash: '#contact', block: '#contact > .section-container',
+    { key: 'contact', topic: 'Contact', action: 'Pick up the telephone', hash: '#contact', block: '#contact > .section-container',
       line: "Got a game or app in mind? Leave a message and I'll get back to you." },
-    { key: 'resume', action: 'Use the printer', build: buildResume,
+    { key: 'resume', topic: 'Résumé', action: 'Use the printer', build: buildResume,
       line: 'Hot off the press: my résumé, with my experience, skills and education in one PDF.' },
-    { key: 'social', action: 'Look out of the window', build: buildSocial,
+    { key: 'social', topic: 'Socials', action: 'Look out of the window', build: buildSocial,
       line: "That's the rest of the internet out there. Come say hi." },
   ];
 
@@ -133,7 +137,6 @@
 
   function initStudio() {
     const studio = document.getElementById('studio');
-    const viewport = document.getElementById('studioViewport');
     const stage = document.getElementById('studioStage');
     const sentence = document.getElementById('studioSentence');
     const inventory = document.getElementById('studioInventory');
@@ -146,6 +149,7 @@
     const lineGhost = document.getElementById('dialogueLineGhost');
     const body = document.getElementById('dialogueBody');
     const count = document.getElementById('dialogueCount');
+    if (touch) sentence.textContent = sentence.dataset.touch;
     const defaultSentence = sentence.textContent;
 
     const byKey = new Map(HOTSPOTS.map((h, i) => [h.key, Object.assign(h, { index: i })]));
@@ -160,17 +164,23 @@
     stage.querySelectorAll('.hotspot').forEach((btn, i) => {
       const spot = byKey.get(btn.dataset.hotspot);
       if (!spot) return;
-      btn.setAttribute('aria-label', spot.action);
+      btn.setAttribute('aria-label', `${spot.action}: ${spot.topic}`);
+      const topic = document.createElement('span');
+      topic.className = 'hotspot-topic';
+      topic.textContent = spot.topic;
+      btn.appendChild(topic);
       btn.style.setProperty('--delay', `${(i * 0.37) % 2.4}s`);
       // labels go above an object; near the top edge there's no room, so tall objects get the
       // label inside their top edge and short ones get it underneath
       if (parseFloat(btn.style.getPropertyValue('--y')) < 40) {
         btn.classList.add(parseFloat(btn.style.getPropertyValue('--h')) >= 45 ? 'label-inside' : 'label-below');
       }
-      btn.addEventListener('mouseenter', () => { sentence.textContent = spot.action; });
-      btn.addEventListener('focus', () => { sentence.textContent = spot.action; });
-      btn.addEventListener('mouseleave', () => { sentence.textContent = defaultSentence; });
-      btn.addEventListener('blur', () => { sentence.textContent = defaultSentence; });
+      if (!touch) {
+        btn.addEventListener('mouseenter', () => { sentence.textContent = spot.action; });
+        btn.addEventListener('focus', () => { sentence.textContent = spot.action; });
+        btn.addEventListener('mouseleave', () => { sentence.textContent = defaultSentence; });
+        btn.addEventListener('blur', () => { sentence.textContent = defaultSentence; });
+      }
       btn.addEventListener('click', () => open(spot.key, btn));
       spot.button = btn;
     });
@@ -180,10 +190,12 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'inventory-item';
-      b.textContent = spot.action;
+      b.innerHTML = `<span class="inventory-topic">${spot.topic}</span> <span class="inventory-action">${spot.action}</span>`;
       b.addEventListener('click', () => open(spot.key, b));
-      b.addEventListener('mouseenter', () => spot.button && spot.button.classList.add('is-hinted'));
-      b.addEventListener('mouseleave', () => spot.button && spot.button.classList.remove('is-hinted'));
+      if (!touch) {
+        b.addEventListener('mouseenter', () => spot.button && spot.button.classList.add('is-hinted'));
+        b.addEventListener('mouseleave', () => spot.button && spot.button.classList.remove('is-hinted'));
+      }
       li.appendChild(b);
       inventory.appendChild(li);
       spot.item = b;
@@ -222,40 +234,21 @@
       setTimeout(() => studio.classList.remove('hinting'), 2600);
     });
 
-    // --- Stage size: fill the space under the navbar; on phones keep it tall and let it pan sideways
+    // --- Stage size: the whole room always fits the width of the screen, nothing to pan
     function layout() {
       if (!isAdventure()) return;
+      if (tallRoom.matches) { stage.style.width = ''; return; } // sized in css/adventure.css
       const nav = document.querySelector('.top-navbar');
       const navH = nav ? nav.offsetHeight : 0;
       const ui = studio.querySelector('.studio-bar').offsetHeight + studio.querySelector('.studio-inventory').offsetHeight;
-      const avail = Math.max(220, window.innerHeight - navH - ui);
-      // measure the section, not the viewport: a stage left wide by an earlier size would stretch it
-      const width = studio.clientWidth;
+      const short = window.innerHeight < 500;
+      // on a phone held sideways the room takes the whole screen and the controls scroll below it
+      const avail = Math.max(220, window.innerHeight - navH - (short ? 0 : ui));
       // the picture's own shape, from the width/height on its <img>
       const art = stage.querySelector('.studio-art');
       const ratio = art ? art.getAttribute('width') / art.getAttribute('height') : 16 / 9;
-      let w;
-      if (width >= 768) {
-        w = Math.min(width, avail * ratio);
-      } else {
-        // phones: a tall scene you pan sideways; the controls scroll below it
-        const h = Math.min(window.innerHeight * 0.55, 520);
-        w = Math.max(width, h * ratio);
-      }
-      stage.style.width = `${Math.round(w)}px`;
-      const pans = w > width + 1;
-      studio.classList.toggle('pans', pans);
-      if (pans && !layout.centred) {
-        // centre on the desk and Rahul the first time
-        viewport.scrollLeft = (w * 0.6) - width / 2;
-        layout.centred = true;
-        layout.centredAt = performance.now();
-      }
+      stage.style.width = `${Math.round(Math.min(studio.clientWidth, avail * ratio))}px`;
     }
-    // the first swipe hides the "swipe to look around" hint (ignore our own centring above)
-    viewport.addEventListener('scroll', () => {
-      if (layout.centred && performance.now() - layout.centredAt > 400) studio.classList.add('panned');
-    }, { passive: true });
     window.addEventListener('resize', layout);
     window.addEventListener('load', layout);
     layout();

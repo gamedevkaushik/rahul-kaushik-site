@@ -16,7 +16,7 @@ Each page has two views:
 - **Point-and-click view (default).** The home page opens on a pixel-art game studio. Clicking an object, such as the trophy shelf, the quest board or Rahul himself, opens a dialogue box with that part of the page. There's a guided tour, a hint button that shows every object, and a list of things in the room that tracks what you've explored. The portfolio page opens on a game library: a shelf with one cartridge per project, which opens the details popup.
 - **Quick view.** The plain scrolling page with everything on it, for anyone who wants the facts fast. The **Quick view** button switches to it and a **Back to the studio** button switches back. The choice is remembered in the browser.
 
-Both pages work on desktop and mobile. Below 1280px wide the navbar becomes a hamburger menu, and on phones the social links move into that menu. On phones the studio is wider than the screen and you swipe to look around.
+Both pages work on desktop and mobile. Below 1280px wide the navbar becomes a hamburger menu, and on phones the social links move into that menu. On phones and tablets held upright, the studio is drawn as two floors so the whole room fits on the screen. Touch screens always show a name on each object ("Experience", "Contact"), since there is no mouse to hover with.
 
 ## Design
 
@@ -44,9 +44,10 @@ css/adventure.css       Point-and-click views: studio, dialogue box, game librar
 js/index.js             Home page: menus, scroll effects, contact form
 js/portfolio.js         Portfolio page: featured game data and rotation, popup, menus
 js/adventure.js         Point-and-click views: hotspots, dialogues, tour, library, view switch
-tools/build_scene.py    Draws the studio picture (see "The studio scene" below)
+tools/build_scene.py    Draws the studio pictures (see "The studio scene" below)
 files/
-  scene/studio.svg           The pixel-art studio, made by tools/build_scene.py
+  scene/studio.svg           The pixel-art studio as one wide room, made by tools/build_scene.py
+  scene/studio-tall.svg      The same studio on two floors, for phones and tablets held upright
   Resume_Rahul_Kaushik.pdf   Résumé linked from the navbar
   profilepicture.jpeg        Hero photo
   projecticons/              Project and game icons
@@ -95,9 +96,9 @@ Experience, skills, awards and education are written directly in `index.html`. E
 
 ### The studio scene
 
-- **What each object says and shows:** the `HOTSPOTS` list at the top of `js/adventure.js`. Each entry has the action ("Read the quest board"), Rahul's line, and either `block` (the part of `index.html` to show) or `build` (content only the studio has, such as the printer's résumé download).
-- **Where the clickable areas are:** the `<button class="hotspot">` elements in the `#studio` section of `index.html`. `--x`, `--y`, `--w` and `--h` are in the picture's own 320×162 pixels.
-- **The picture itself:** edit `tools/build_scene.py` and run it from the repository root. It rewrites `files/scene/studio.svg`. If you move an object, move its hotspot too.
+- **What each object says and shows:** the `HOTSPOTS` list at the top of `js/adventure.js`. Each entry has the action ("Read the quest board"), the plain name shown on phones ("Experience"), Rahul's line, and either `block` (the part of `index.html` to show) or `build` (content only the studio has, such as the printer's résumé download).
+- **Where the clickable areas are:** the `<button class="hotspot">` elements in the `#studio` section of `index.html`. `--x`, `--y`, `--w` and `--h` are the position in the wide picture, in its own 320×162 pixels. `--px`, `--py`, `--pw` and `--ph` are the position in the tall one (196×246).
+- **The pictures themselves:** edit `tools/build_scene.py` and run it from the repository root. It rewrites both pictures in `files/scene/`. Each object is drawn once and placed in both rooms, so a change to an object shows up in both. If you move an object, move its hotspot too.
 
 ```bash
 python3 tools/build_scene.py
@@ -111,7 +112,7 @@ Replace `files/Resume_Rahul_Kaushik.pdf` and keep the same file name, so the nav
 
 ### Making changes show up
 
-The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=14`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=14` to `?v=15`). Every visitor then gets the new file instead of the copy they already have.
+The CSS, JavaScript and studio picture are linked with a version number, such as `css/adventure.css?v=15`. Browsers keep their own copy of these files, so after changing one, raise the number in both `index.html` and `portfolio.html` (for example from `?v=15` to `?v=16`). Every visitor then gets the new file instead of the copy they already have.
 
 ## Deployment
 

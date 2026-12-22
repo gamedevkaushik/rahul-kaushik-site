@@ -165,6 +165,10 @@ p.studio-sentence::before {
   cursor: var(--adv-cursor);
 }
 
+.studio-stage picture {
+  display: contents;
+}
+
 .studio-art {
   display: block;
   width: 100%;
@@ -261,22 +265,33 @@ p.studio-sentence::before {
   transform: translateX(-50%);
 }
 
-.hotspot:hover::before,
+.hotspot:active::before,
 .hotspot:focus-visible::before,
 .hotspot.is-hinted::before,
 .studio.hinting .hotspot::before,
-.hotspot:hover .hotspot-label,
 .hotspot:focus-visible .hotspot-label,
 .hotspot.is-hinted .hotspot-label,
 .studio.hinting .hotspot-label {
   opacity: 1;
 }
 
-.hotspot:hover,
+.hotspot:active,
 .hotspot:focus-visible,
 .hotspot.is-hinted {
   outline: none;
   background: rgba(255, 212, 0, 0.07);
+}
+
+/* mouse only: on touch screens a hover effect stays on after the tap */
+@media (hover: hover) {
+  .hotspot:hover::before,
+  .hotspot:hover .hotspot-label {
+    opacity: 1;
+  }
+
+  .hotspot:hover {
+    background: rgba(255, 212, 0, 0.07);
+  }
 }
 
 .studio.hinting .hotspot::before {
@@ -292,25 +307,10 @@ p.studio-sentence::before {
   50% { opacity: 0; }
 }
 
-/* On phones the room is wider than the screen: a hint until the first swipe */
-.studio-pan-hint {
+/* The plain name of what's inside: shown further down, on touch screens and phones */
+.hotspot-topic,
+.inventory-topic {
   display: none;
-}
-
-.studio.pans:not(.panned) .studio-pan-hint {
-  display: block;
-  position: relative;
-  z-index: 2;
-  margin: -2.4rem auto 0.6rem;
-  padding: 0.35rem 0.6rem;
-  font-family: var(--adv-pixel-font);
-  font-size: 0.5rem;
-  color: #000;
-  background: var(--adv-yellow);
-  border: 2px solid #000;
-  box-shadow: 2px 2px 0 var(--adv-red);
-  pointer-events: none;
-  animation: hotspot-flash 1.6s steps(1) infinite;
 }
 
 /* Bar under the scene */
@@ -1082,14 +1082,8 @@ html:not(.adventure) .back-to-adventure {
 
 /* ---------- Phones and small tablets ---------- */
 @media (max-width: 767px) {
-  .studio-viewport {
-    justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-
   .studio-bar {
-    padding: 0.7rem 1rem;
+    padding: 0.6rem 1rem 0.75rem;
   }
 
   .studio-bar p.studio-sentence,
@@ -1109,14 +1103,48 @@ html:not(.adventure) .back-to-adventure {
     padding: 0.6rem 1rem 1.25rem;
   }
 
+  /* a tidy menu: what's inside in large type, the object it belongs to underneath */
   .studio-inventory-list {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
     overflow: visible;
   }
 
+  .studio-inventory-list li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .inventory-item {
-    font-size: 1.05rem;
-    padding: 0.2rem 0.4rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    padding: 0.4rem 0.6rem 0.4rem 0.7rem;
+    text-align: left;
+    background: var(--adv-panel);
+  }
+
+  .inventory-topic {
+    display: block;
+    font-size: 1.3rem;
+    color: #fff;
+  }
+
+  .inventory-action {
+    font-size: 1rem;
+    color: #a9a9cc;
+  }
+
+  .inventory-item.seen::before {
+    content: '\2713';
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
   }
 
   .hotspot-label {
@@ -1137,25 +1165,156 @@ html:not(.adventure) .back-to-adventure {
 
   .dialogue-head {
     gap: 0.7rem;
-    padding: 0.8rem;
+    padding: 0.6rem 0.7rem;
   }
 
   .dialogue-portrait {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
   }
 
   .dialogue-text p.dialogue-title {
+    margin: 0.1rem 0 0.35rem;
     font-size: 0.5rem;
   }
 
   .dialogue-text p.dialogue-line {
-    font-size: 1.3rem;
-    min-height: 3.75em;
+    font-size: 1.2rem;
+    line-height: 1.15;
+    min-height: 0;
   }
 
   .dialogue-body {
     padding: 0 0.6rem 1rem;
+  }
+
+  .dialogue-body > .section-container,
+  .dialogue-body > .adv-block {
+    padding-top: 0.8rem !important;
+  }
+
+  .dialogue-body #about-me > p[style] {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+  }
+
+  /* cards as rows, icon beside the text, so several fit on a screen */
+  .dialogue-body .achievements-grid,
+  .dialogue-body .awards-grid,
+  .dialogue-body .education-grid,
+  .dialogue-body .academic-projects-grid {
+    gap: 0.75rem;
+  }
+
+  .dialogue-body .achievements-grid .achievement-card,
+  .dialogue-body .awards-grid .award-card,
+  .dialogue-body .education-grid .education-card {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    column-gap: 0.8rem;
+    align-items: start;
+    align-content: start;
+    justify-items: start;
+    min-height: 0;
+    padding: 0.8rem 0.9rem;
+    text-align: left;
+  }
+
+  .dialogue-body .achievements-grid .achievement-card > *,
+  .dialogue-body .awards-grid .award-card > *,
+  .dialogue-body .education-grid .education-card > * {
+    grid-column: 2;
+    margin: 0 0 0.3rem;
+    text-align: left;
+  }
+
+  .dialogue-body .achievements-grid .achievement-icon,
+  .dialogue-body .awards-grid .award-icon,
+  .dialogue-body .education-grid .education-icon {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    font-size: 1.9rem;
+    line-height: 1.1;
+  }
+
+  .dialogue-body .achievements-grid .achievement-description,
+  .dialogue-body .awards-grid .award-details,
+  .dialogue-body .education-grid .education-details,
+  .dialogue-body .education-grid .education-card p,
+  .dialogue-body .quest-mode .experience-description li,
+  .dialogue-body .contact-info > p {
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+
+  /* contact: icon beside the text, and the whole card opens the mail app or dials */
+  .dialogue-body .contact-info,
+  .dialogue-body .contact-info > h3,
+  .dialogue-body .contact-info > p {
+    text-align: left;
+  }
+
+  .dialogue-body .contact-method {
+    flex-direction: row;
+    gap: 0.9rem;
+    min-height: 0;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .dialogue-body .contact-details {
+    text-align: left;
+  }
+
+  .dialogue-body .contact-details h4,
+  .dialogue-body .contact-details p {
+    margin: 0;
+  }
+
+  .dialogue-body .contact-details a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* quest log: the tab above already shows the company and dates */
+  .dialogue-body .quest-mode .experience-card {
+    padding: 0.9rem;
+  }
+
+  .dialogue-body .quest-mode .experience-title,
+  .dialogue-body .quest-mode .experience-date {
+    display: none;
+  }
+
+  .dialogue-body .quest-mode .experience-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .dialogue-body .quest-mode .company-logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dialogue-body .quest-mode .experience-info > div {
+    margin: 0 !important;
+  }
+
+  .dialogue-body .quest-mode .experience-role {
+    min-width: 0;
+    text-align: left;
+  }
+
+  /* clear of the dialogue's header and its buttons */
+  .studio-toast {
+    top: auto;
+    bottom: 5rem;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    box-sizing: border-box;
   }
 
   .dialogue-body .upcoming-game-card {
@@ -1233,6 +1392,92 @@ html:not(.adventure) .back-to-adventure {
 
   .cartridge-engine {
     font-size: 0.9rem;
+  }
+}
+
+/* ---------- Touch screens and the tall room: every object always shows its name, as nothing hovers ---------- */
+@media (hover: none), (max-width: 1024px) and (orientation: portrait) {
+  .studio-stage {
+    container-type: inline-size; /* lets the names scale with the picture (cqw below) */
+  }
+
+  /* the names replace the hover label, the twinkle and the hint button */
+  .hotspot::after,
+  .hotspot-label,
+  #studioHint {
+    display: none;
+  }
+
+  .hotspot-topic {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    padding: 1px 4px 2px;
+    font-family: var(--adv-text-font);
+    font-size: 1rem;
+    /* about 8 of the picture's own pixels tall */
+    font-size: clamp(0.8rem, calc(800cqw / var(--scene-w)), 1.4rem);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--adv-yellow);
+    background: #000;
+    border: 1px solid var(--adv-yellow);
+  }
+
+  /* above Rahul's head and above the telephone: a name at the bottom would cover them */
+  .hotspot[data-hotspot="about"] .hotspot-topic,
+  .hotspot[data-hotspot="contact"] .hotspot-topic {
+    bottom: 100%;
+  }
+
+  .hotspot.seen .hotspot-topic {
+    color: var(--adv-green);
+    border-color: #1f8a12;
+  }
+}
+
+/* ---------- The tall room: two floors, for phones and tablets held upright ----------
+   Same condition as the <source> in index.html and tallRoom in js/adventure.js */
+@media (max-width: 1024px) and (orientation: portrait) {
+  :root {
+    --scene-w: 196;
+    --scene-h: 246;
+    --under-room: 10rem; /* height of the bars under the picture that should stay in view */
+    --room-min: 70%;
+  }
+
+  /* as wide as the screen, or a little narrower on short screens so the buttons stay in view */
+  .studio-stage {
+    width: clamp(var(--room-min), calc((100vh - var(--nav-h) - var(--under-room)) * 196 / 246), 100%);
+    width: clamp(var(--room-min), calc((100svh - var(--nav-h) - var(--under-room)) * 196 / 246), 100%);
+  }
+
+  .hotspot {
+    left: calc(var(--px) / var(--scene-w) * 100%);
+    top: calc(var(--py) / var(--scene-h) * 100%);
+    width: calc(var(--pw) / var(--scene-w) * 100%);
+    height: calc(var(--ph) / var(--scene-h) * 100%);
+  }
+}
+
+/* on phones the list of things scrolls below, so only the welcome line and buttons need to fit */
+@media (max-width: 767px) and (orientation: portrait) {
+  :root {
+    --under-room: 6.5rem;
+    --room-min: 82%;
+  }
+
+  .studio-actions {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    width: 100%;
+  }
+
+  .studio-actions .studio-btn {
+    justify-content: center;
+    min-height: 44px;
   }
 }
 
