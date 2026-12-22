@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Arcade fonts: Press Start 2P (headings, buttons) and VT323 (text) -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/index.css?v=15">
+  <link rel="stylesheet" href="css/index.css?v=16">
   <!-- Retro arcade design, layered over the page styles (active via data-theme="arcade" on <html>) -->
-  <link rel="stylesheet" href="css/theme-arcade.css?v=15">
+  <link rel="stylesheet" href="css/theme-arcade.css?v=16">
   <!-- Point-and-click views: the studio (home) and the game library (portfolio) -->
-  <link rel="stylesheet" href="css/adventure.css?v=15">
+  <link rel="stylesheet" href="css/adventure.css?v=16">
   <script>
     // The point-and-click view is the default; "quick" shows the plain scrolling page.
     // Set before the page draws so it doesn't flash the wrong view.
@@ -23,8 +23,8 @@
       document.documentElement.classList.add('adventure');
     }
   </script>
-  <script src="js/adventure.js?v=15" defer></script>
-  <script src="js/index.js?v=15"></script>
+  <script src="js/adventure.js?v=16" defer></script>
+  <script src="js/index.js?v=16"></script>
 </head>
 
 <body>
@@ -104,8 +104,8 @@
     <div class="studio-viewport" id="studioViewport">
       <div class="studio-stage" id="studioStage">
         <picture>
-          <source media="(max-width: 1024px) and (orientation: portrait)" srcset="files/scene/studio-tall.svg?v=15" width="196" height="246">
-          <img src="files/scene/studio.svg?v=15" alt="A pixel-art game studio at night: an arcade cabinet, a bookshelf, a window over the city, a quest board, framed diplomas, a trophy shelf, a desk with a computer and telephone, a printer, a box of old builds, and Rahul standing by the desk." class="studio-art" width="320" height="162">
+          <source media="(max-width: 1024px) and (orientation: portrait)" srcset="files/scene/studio-tall.svg?v=16" width="196" height="246">
+          <img src="files/scene/studio.svg?v=16" alt="A pixel-art game studio at night: an arcade cabinet, a bookshelf, a window over the city, a quest board, framed diplomas, a trophy shelf, a desk with a computer and telephone, a printer, a box of old builds, and Rahul standing by the desk." class="studio-art" width="320" height="162">
         </picture>
           <button class="hotspot" type="button" data-hotspot="about" style="--x:222;--y:88;--w:26;--h:64; --px:110;--py:178;--pw:28;--ph:60"><span class="hotspot-label">Rahul</span></button>
           <button class="hotspot" type="button" data-hotspot="upcoming-game" style="--x:8;--y:68;--w:48;--h:84; --px:144;--py:154;--pw:48;--ph:84"><span class="hotspot-label">Arcade cabinet</span></button>
@@ -123,12 +123,13 @@
     <div class="studio-bar">
       <p class="studio-sentence" id="studioSentence" aria-live="polite" data-touch="Welcome to my studio! Tap anything.">Welcome to my studio! Click anything to look around.</p>
       <div class="studio-actions">
-        <button class="studio-btn primary" type="button" id="studioTour">&#9654; Take the tour</button>
-        <button class="studio-btn" type="button" id="studioHint">&#128161; Hint</button>
-        <button class="studio-btn" type="button" id="studioQuick">&#9193; Quick view</button>
+        <button class="studio-btn primary" type="button" id="studioTour"><span class="btn-icon">&#9654;</span> Take the tour</button>
+        <button class="studio-btn" type="button" id="studioHint" aria-expanded="false" aria-controls="studioThings">&#128161; Hint</button>
+        <button class="studio-btn" type="button" id="studioQuick"><span class="btn-icon">&#9193;</span> Quick view</button>
       </div>
     </div>
-    <div class="studio-inventory">
+    <!-- opened by the Hint button, which lights up when a visitor hasn't found anything new for a while -->
+    <div class="studio-inventory" id="studioThings" hidden>
       <p class="studio-inventory-title" id="studioProgress">Things in the room</p>
       <ul class="studio-inventory-list" id="studioInventory"></ul>
     </div>
