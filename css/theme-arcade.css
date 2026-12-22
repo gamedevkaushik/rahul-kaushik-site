@@ -529,6 +529,28 @@
   content: '▶ ';
 }
 
+/* Below 1280px the menu button replaces the links: the bar is tall enough to hold it */
+@media (max-width: 1279px) {
+  :root[data-theme="arcade"] .top-navbar {
+    box-sizing: border-box;
+    height: 64px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  :root[data-theme="arcade"] .hamburger-menu {
+    top: 7px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root[data-theme="arcade"] header#home {
+    padding-top: 5.5rem;
+  }
+}
+
 /* Phones */
 @media (max-width: 768px) {
   :root[data-theme="arcade"] .hero-stats {
